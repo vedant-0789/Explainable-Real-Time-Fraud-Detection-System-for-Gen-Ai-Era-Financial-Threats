@@ -442,7 +442,14 @@ function TextModelPanel({ text }: { text: Record<string, unknown> }) {
         </thead>
         <tbody>
           {rows.map(([k, v]) => {
-            const probe = (v['probe'] ?? {}) as Record<string, number>
+            // Read through `metrics`, which is where 02_train_text.py writes
+            // them. These were previously read off the arm directly and every
+            // cell rendered an em dash -- a missing value and a wrong key path
+            // look identical on screen, which is exactly why the key names are
+            // asserted in tests/test_api_contract.py.
+            const m = (v['metrics'] ?? {}) as Record<string, unknown>
+            const probe = (m['probe'] ?? {}) as Record<string, number>
+            const rec = (m['recall_at_fpr'] ?? {}) as Record<string, number>
             return (
               <tr
                 key={k}
@@ -454,10 +461,10 @@ function TextModelPanel({ text }: { text: Record<string, unknown> }) {
                   {k.replace(/^arm_/, '').replace(/_/g, ' ')}
                   {k === shipped && <span className="ml-1 text-2xs text-accent">shipped</span>}
                 </td>
-                <td className="num py-1.5 text-right">{fixed(v['pr_auc'] as number, 4)}</td>
-                <td className="num py-1.5 text-right">{fixed(v['recall_at_fpr_0.001'] as number, 4)}</td>
-                <td className="num py-1.5 text-right">{fixed(probe['mean'], 4)}</td>
-                <td className="num py-1.5 text-right">{pct(probe['false_alarm_rate'], 1)}</td>
+                <td className="num py-1.5 text-right">{fixed(m['pr_auc'] as number, 4)}</td>
+                <td className="num py-1.5 text-right">{fixed(rec['fpr_0.001'], 4)}</td>
+                <td className="num py-1.5 text-right">{fixed(probe['mean_score'], 4)}</td>
+                <td className="num py-1.5 text-right">{pct(probe['false_alarm_rate_at_0.5'], 1)}</td>
               </tr>
             )
           })}

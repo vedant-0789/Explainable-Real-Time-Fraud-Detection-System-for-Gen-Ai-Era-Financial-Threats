@@ -262,3 +262,46 @@ def test_a_fresh_payment_reads_as_recent(client, analyst):
     assert -60 < age < 300, (
         f"a payment just created reads as {age / 3600:.1f}h old; timezone handling is wrong"
     )
+
+
+def test_research_page_key_paths_exist(client, admin):
+    """The research page reads nested keys; a wrong path renders an em dash.
+
+    A missing value and a wrong key path look identical on screen, so the
+    conversation-detector table sat there showing dashes in every cell and
+    read as "this has not been run yet". Assert the paths the page actually
+    indexes, so a rename in a script breaks a test instead of silently
+    emptying a table.
+    """
+    r = client.get("/api/meta/results", headers=admin)
+    assert r.status_code == 200
+    body = r.json()
+
+    tm = body.get("text_model")
+    if tm is None:
+        pytest.skip("02_train_text.py has not been run in this checkout")
+
+    assert "shipped_arm" in tm
+    arms = tm["arms"]
+    assert arms, "no training arms recorded"
+
+    for name, arm in arms.items():
+        m = arm["metrics"]
+        assert isinstance(m["pr_auc"], float), f"{name}: metrics.pr_auc"
+        assert "fpr_0.001" in m["recall_at_fpr"], f"{name}: metrics.recall_at_fpr"
+        probe = m["probe"]
+        assert "mean_score" in probe, f"{name}: metrics.probe.mean_score"
+        assert "false_alarm_rate_at_0.5" in probe, f"{name}: probe false alarm key"
+
+    # Panels added later read these; same failure mode if a script renames one.
+    for section, keys in (
+        ("language_probe", ("english", "hinglish", "devanagari")),
+        ("channel_transfer", ("worst_misses", "interpretation",
+                              "model_pr_auc_on_calls", "transfer_gap_pr_auc")),
+        ("paraphrase_robustness", ("evasion_rate", "n_pairs", "examples")),
+    ):
+        data = body.get(section)
+        if data is None:
+            continue
+        for k in keys:
+            assert k in data, f"{section}.{k} is read by the research page"

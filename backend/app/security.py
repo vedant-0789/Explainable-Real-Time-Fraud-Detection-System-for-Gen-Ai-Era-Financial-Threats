@@ -15,7 +15,13 @@ from collections import defaultdict, deque
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
-from jose import JWTError, jwt
+# PyJWT, not python-jose. pip-audit flagged python-jose (PYSEC-2026-4298) and
+# the ecdsa package it pulls in (PYSEC-2026-1325); ecdsa's maintainers state it
+# is not hardened against side-channel attack and will not be. PyJWT is
+# actively maintained and needs neither. We only ever sign HS256, so nothing
+# here depends on what python-jose offered beyond it.
+import jwt
+from jwt import PyJWTError
 from passlib.context import CryptContext
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -57,7 +63,7 @@ def current_user(token: str | None = Depends(oauth2),
     s = settings()
     try:
         claims = jwt.decode(token, s.jwt_secret, algorithms=[s.jwt_algorithm])
-    except JWTError:
+    except PyJWTError:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "invalid or expired token")
     user = db.scalar(select(User).where(User.email == claims.get("sub")))
     if not user or not user.is_active:
