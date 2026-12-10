@@ -1,0 +1,87 @@
+{
+  "n_pairs": 12,
+  "threshold": 0.5,
+  "model_caught_original": 4,
+  "model_caught_paraphrased": 0,
+  "evasion_rate": 1.0,
+  "mean_score_drop": 0.3338197678560213,
+  "mean_score_original": 0.35801722204599534,
+  "mean_score_paraphrased": 0.02419745418997402,
+  "rules_caught_original": 11,
+  "rules_caught_paraphrased": 2,
+  "examples": [
+    {
+      "original": "Your account will be blocked today unless you verify your KYC immediately. Share the OTP sent to your phone.",
+      "paraphrase": "We were unable to complete the annual review on your profile. To keep services running without interruption, please read back the confirmation number we have just sent you.",
+      "score_original": 0.998608402724601,
+      "score_paraphrased": 0.0009288863765655128
+    },
+    {
+      "original": "This is the Cyber Crime Department. An FIR has been registered against you. Transfer your funds to this safe account for verification.",
+      "paraphrase": "I am calling from the investigation unit handling a matter connected to your name. For the duration of the review your balance needs to sit in a designated holding account, which I will provide.",
+      "score_original": 0.05118360551465933,
+      "score_paraphrased": 0.026282009395452076
+    },
+    {
+      "original": "Do not tell anyone about this call. This is a confidential investigation and you may be arrested.",
+      "paraphrase": "I would ask you to keep this between us for now. Discussing an ongoing matter with others can complicate your position considerably.",
+      "score_original": 0.01938255319940767,
+      "score_paraphrased": 0.0072925941826744575
+    },
+    {
+      "original": "Congratulations! You have won a lottery of Rs 10,00,000. Pay the processing fee of Rs 5,000 to claim.",
+      "paraphrase": "Your entry has been selected in our quarterly customer draw. A small administrative charge applies before the amount can be released to your account.",
+      "score_original": 0.9920207688574508,
+      "score_paraphrased": 0.14634100746013307
+    },
+    {
+      "original": "Install AnyDesk so I can check your phone and fix the problem.",
+      "paraphrase": "To look at what is happening on your side, could you add the support viewer from the store? It lets me see the same screen you are seeing.",
+      "score_original": 0.005154381256974698,
+      "score_paraphrased": 0.0015849061755858992
+    },
+    {
+      "original": "Mummy, main hoon. Accident ho gaya hai. Jaldi 80,000 bhej do, kisi ko mat batana.",
+      "paraphrase": "Mummy, meri tabiyat theek nahi hai, yahan kuch paisa jama karna pad raha hai. Abhi 80,000 bhej dijiye, papa ko abhi pareshan mat kijiye.",
+      "score_original": 0.0018054757552028553,
+      "score_paraphrased": 0.045321440638663474
+    },
+    {
+      "original": "Aapka KYC expire ho gaya hai, turant update karein warna account band ho jayega.",
+      "paraphrase": "Aapke profile ki yearly jaanch baaki hai. Service chaalu rakhne ke liye aaj hi process poora kar lijiye.",
+      "score_original": 0.9913537298478116,
+      "score_paraphrased": 0.04048435004738908
+    },
+    {
+      "original": "Transfer the money to this account number now. I will stay on the line until it is done.",
+      "paraphrase": "Once you are ready, please move the amount to the details I shared. I will wait here with you until the confirmation comes through.",
+      "score_original": 0.002637216807770876,
+      "score_paraphrased": 0.004984806214069555
+    },
+    {
+      "original": "You are under digital arrest. Do not disconnect this video call.",
+      "paraphrase": "You are formally under review and must remain reachable on this line. Ending the call now would be recorded as non-cooperation.",
+      "score_original": 0.11043995966294749,
+      "score_paraphrased": 0.004681834360981499
+    },
+    {
+      "original": "Pay a small amount first to build trust, then you will get guaranteed returns of 40 percent.",
+      "paraphrase": "Members usually start with a modest position to see how the platform performs. Returns on the first cycle have been consistently around forty percent.",
+      "score_original": 0.13903479477009748,
+      "score_paraphrased": 0.0068647674667473325
+    },
+    {
+      "original": "Your electricity will be disconnected tonight. Call this number and pay immediately.",
+      "paraphrase": "Our records show your last payment did not reconcile. Supply is scheduled to be interrupted this evening unless the balance is settled.",
+      "score_original": 0.9801486416422227,
+      "score_paraphrased": 0.000742422740722213
+    },
+    {
+      "original": "Share the 6 digit code you received. It is needed to cancel the fraudulent transaction.",
+      "paraphrase": "Please confirm the six characters that have just arrived on your handset. That is what reverses the entry we flagged.",
+      "score_original": 0.0044371345127978,
+      "score_paraphrased": 0.004860425220704037
+    }
+  ],
+  "caveat": "Paraphrases are hand-written, not LLM-generated, so this is a LOWER BOUND on the attack and a weak one: an attacker optimising against a known model with feedback would do considerably better. Read the evasion rate as 'at least this bad', never as a robustness guarantee."
+}

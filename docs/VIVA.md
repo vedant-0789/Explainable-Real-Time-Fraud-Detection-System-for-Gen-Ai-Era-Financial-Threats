@@ -193,3 +193,44 @@ Measure RQ-d, LLM-paraphrased scam scripts, which is the obvious attack on a
 TF-IDF detector. Collect even a small set of real scam call transcripts under
 consent, because the SMS→call gap is my biggest limitation. Run the user study.
 Then re-examine whether the fusion gain survives any of it.
+
+---
+
+### 31. "An attacker just rephrases the message and your detector is useless. Isn't it?"
+
+**Largely, yes — and we measured it rather than waiting to be asked.**
+
+`scripts/13_paraphrase_robustness.py` takes 12 scam messages and rewrites each
+one by hand, keeping the coercive intent and changing the wording. Of the 4 the
+model caught at threshold 0.5, it caught **0** after rewriting: a 100% evasion
+rate, mean score drop 0.334. The hand-written tactic rules do no better, falling
+from 11/12 to 2/12.
+
+Say this plainly before explaining it. The result is in the app under **Model &
+research**, labelled as the most damaging result in the project.
+
+Then make three points:
+
+1. **It is a lower bound, not a worst case.** The paraphrases are hand-written
+   with no feedback from the model. A real attacker optimising against a known
+   model would do better. We say so in the output file itself.
+2. **The architecture already assumes this.** The evidence guard exists because
+   a conversation detector can be evaded: a conversation we cannot read falls
+   back to the payment decision rather than excusing the payment. The system
+   degrades to payment-only, which is exactly what a bank has today — it does
+   not degrade to worse than today. Demonstrate this live: the phone view's
+   warning fires on a script the learned model scores 0.076.
+3. **It bounds the contribution honestly.** The conversation channel helps
+   against scripts that look like the ones circulating. That is a real
+   population — most victims are hit with a script the caller did not write —
+   but it is not the adaptive adversary, and we do not claim it is.
+
+**What would fix it:** features a paraphrase cannot move. Turn-taking, call
+duration, who initiated the call, whether the request escalates after
+resistance. All behavioural, none lexical. That is the honest next project, and
+it is written up as future work rather than claimed as done.
+
+**The trap to avoid:** do not argue that 100% evasion is acceptable because the
+sample is small. Twelve pairs is a small sample, and that is a fair criticism of
+the *precision* of the estimate — but the direction is not in doubt, and
+hedging here reads as evasion.

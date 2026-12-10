@@ -200,3 +200,11 @@ INFO:     127.0.0.1:50973 - "GET /api/dashboard/summary HTTP/1.1" 200 OK
 INFO:     127.0.0.1:54181 - "GET /api/payments?limit=60 HTTP/1.1" 200 OK
 {"ts":"2026-12-10 20:38:02,566","level":"INFO","logger":"aegisx","msg":"GET /api/dashboard/summary -> 200 in 10.8ms rid=52b2f52e8587"}
 INFO:     127.0.0.1:54180 - "GET /api/dashboard/summary HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:38:08,567","level":"INFO","logger":"aegisx","msg":"GET /api/payments -> 200 in 10.6ms rid=097f203e398f"}
+INFO:     127.0.0.1:51367 - "GET /api/payments?limit=60 HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:38:08,571","level":"INFO","logger":"aegisx","msg":"GET /api/dashboard/summary -> 200 in 15.6ms rid=124b10a383d4"}
+INFO:     127.0.0.1:51364 - "GET /api/dashboard/summary HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:38:14,582","level":"INFO","logger":"aegisx","msg":"GET /api/payments -> 200 in 12.1ms rid=6dfbae46eb07"}
+INFO:     127.0.0.1:53998 - "GET /api/payments?limit=60 HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:38:14,586","level":"INFO","logger":"aegisx","msg":"GET /api/dashboard/summary -> 200 in 18.0ms rid=10356c719640"}
+INFO:     127.0.0.1:57040 - "GET /api/dashboard/summary HTTP/1.1" 200 OK

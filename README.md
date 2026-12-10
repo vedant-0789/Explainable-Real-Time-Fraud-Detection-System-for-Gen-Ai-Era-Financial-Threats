@@ -57,6 +57,7 @@ that matter, and all of them are visible in the app under **Model & research**.
 
 | Finding | Measurement |
 | --- | --- |
+| **A reworded scam gets through. Every time.** Hand-written paraphrases that keep the coercive intent but change the vocabulary evade **4 of the 4** messages the model had caught, and the tactic rules fall from **11/12 to 2/12**. Both layers key on different surfaces, but both key on *surface*. | Evasion rate **100%**, mean score drop **0.334** (`scripts/13_paraphrase_robustness.py`). A lower bound: the paraphrases are hand-written, so an attacker optimising against the model with feedback would do better. |
 | **The detector was trained on SMS; the headline scam is a call.** `"Please share your OTP"` scores **0.073**. `"Transfer your balance to this safe account"` scores **0.005**. | PR-AUC **0.97** on its own SMS fold, **0.65** on call turns. Catches 4 of 20. |
 | **Public scam labels encode topic, not coercion.** ScamShield marks 19,439 telemarketing rows as scams and its `UPI Fraud` intent contains legitimate cashback marketing. We derived our own `coercion` label and discarded theirs. | Held-out probe of 70 hand-written hard negatives: false alarms cut 30% → 17% by weighted benign augmentation. |
 | **Devanagari is under-detected**, so scams written in it are likelier to be missed. scikit-learn's tokeniser splits Devanagari at every vowel sign, leaving only character n-grams. | −0.081 vs English, 95% CI excludes zero. |
@@ -183,6 +184,28 @@ legacy/        the v0 prototype, kept as a named baseline
 - [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) — intended use, limitations, ethics
 - [`docs/DESIGN.md`](docs/DESIGN.md) — the three visual directions and why one was chosen
 - [`CLAUDE.md`](CLAUDE.md) — decisions and commands
+
+## What this means for the claim
+
+The conversation channel is worth having, and the numbers say so: against the
+scam scripts that are actually circulating it adds real signal over a
+payment-only model. But it is a **lexical** detector, and the paraphrase result
+above says plainly that it will not survive an attacker who adapts. Nothing in
+this repository should be read as a defence against an adaptive adversary.
+
+That is the strongest argument for two design choices that might otherwise look
+like over-engineering:
+
+- **The evidence guard.** A conversation we cannot read falls back to the
+  payment decision rather than excusing the payment. A detector that can be
+  evaded must fail towards the payment signal, never away from it.
+- **Cost-sensitive actions rather than a block/allow switch.** When the
+  conversation signal is unreliable, a cooling-off hold is recoverable and a
+  wrongful block is not.
+
+It is also the clearest direction for future work: detecting coercion reliably
+needs features that a paraphrase cannot move — turn-taking, call duration,
+who initiated, how the request escalates — not better word lists.
 
 ## Limitations
 

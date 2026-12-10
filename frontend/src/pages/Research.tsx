@@ -61,6 +61,7 @@ export function Research() {
           const bexp = (r['browser_export'] ?? null) as Record<string, unknown> | null
           const lang = (r['language_probe'] ?? null) as Record<string, unknown> | null
           const chan = (r['channel_transfer'] ?? null) as Record<string, unknown> | null
+          const para = (r['paraphrase_robustness'] ?? null) as Record<string, unknown> | null
 
           return (
             <div className="space-y-5">
@@ -315,6 +316,15 @@ export function Research() {
                 </Card>
               )}
 
+              {para && (
+                <Card
+                  title="RQ-d — does a reworded scam still get caught?"
+                  subtitle="The obvious attack on a lexical detector, and it works"
+                >
+                  <ParaphrasePanel para={para} />
+                </Card>
+              )}
+
               {chan && (
                 <Card
                   title="The detector was trained on SMS. The headline scam is a phone call."
@@ -465,6 +475,77 @@ function TextModelPanel({ text }: { text: Record<string, unknown> }) {
           {note}
         </p>
       )}
+    </>
+  )
+}
+
+function ParaphrasePanel({ para }: { para: Record<string, unknown> }) {
+  const n = (k: string) => para[k] as number
+  const ex = (para['examples'] ?? []) as {
+    original: string; paraphrase: string; score_original: number; score_paraphrased: number
+  }[]
+  const worst = [...ex]
+    .filter((e) => e.score_original > 0.5 && e.score_paraphrased <= 0.5)
+    .sort((a, b) => b.score_original - b.score_paraphrased - (a.score_original - a.score_paraphrased))
+    .slice(0, 2)
+
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="rounded bg-surface-2 px-3 py-2">
+          <div className="label">Caught before</div>
+          <div className="num mt-0.5 text-lg">
+            {n('model_caught_original')}/{n('n_pairs')}
+          </div>
+        </div>
+        <div className="rounded bg-surface-2 px-3 py-2">
+          <div className="label">Caught after</div>
+          <div className="num mt-0.5 text-lg text-risk-critical">
+            {n('model_caught_paraphrased')}/{n('n_pairs')}
+          </div>
+        </div>
+        <div className="rounded bg-surface-2 px-3 py-2">
+          <div className="label">Evasion rate</div>
+          <div className="num mt-0.5 text-lg text-risk-critical">{pct(n('evasion_rate'), 0)}</div>
+        </div>
+        <div className="rounded bg-surface-2 px-3 py-2">
+          <div className="label">Tactic rules</div>
+          <div className="num mt-0.5 text-lg">
+            {n('rules_caught_original')} → {n('rules_caught_paraphrased')}
+          </div>
+          <div className="text-2xs text-ink-3">of {n('n_pairs')}</div>
+        </div>
+      </div>
+
+      {worst.map((e) => (
+        <div key={e.original} className="mt-3 rounded bg-surface-2 p-3 text-xs">
+          <div className="flex items-start gap-2">
+            <span className="num shrink-0 text-risk-critical">
+              {fixed(e.score_original, 3)}
+            </span>
+            <span className="text-ink-2">“{e.original}”</span>
+          </div>
+          <div className="mt-1.5 flex items-start gap-2">
+            <span className="num shrink-0 text-risk-low">{fixed(e.score_paraphrased, 3)}</span>
+            <span className="text-ink-2">“{e.paraphrase}”</span>
+          </div>
+        </div>
+      ))}
+
+      <p className="mt-3 max-w-3xl rounded border border-risk-critical/40 bg-risk-critical/5 p-2.5 text-2xs leading-relaxed text-ink-2">
+        <strong className="text-ink">This is the most damaging result in the project, and it
+        is a lower bound.</strong>{' '}
+        {para['caveat'] as string}
+      </p>
+      <p className="mt-2 max-w-3xl text-2xs leading-relaxed text-ink-3">
+        Both layers fail together: the learned model and the hand-written tactic rules key on
+        different surfaces but both key on <em>surface</em>. So the conversation channel helps
+        against scripts that look like the ones already circulating, and should not be relied on
+        against an attacker who adapts. This is the strongest argument for the evidence guard —
+        a conversation we cannot read falls back to the payment decision instead of excusing it —
+        and the strongest argument that detecting coercion needs something other than lexical
+        features.
+      </p>
     </>
   )
 }

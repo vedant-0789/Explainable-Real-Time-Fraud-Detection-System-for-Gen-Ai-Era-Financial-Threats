@@ -139,5 +139,18 @@
   "environment": {
     "python": "3.13.14",
     "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "limitations": {
+    "paraphrase_robustness": {
+      "evasion_rate": 1.0,
+      "caught_before": 4,
+      "caught_after": 0,
+      "n_pairs": 12,
+      "rules_caught_before": 11,
+      "rules_caught_after": 2,
+      "statement": "Hand-written paraphrases that preserve coercive intent evade every message this model caught. The tactic-rule fallback fails with it. This model must not be relied on against an attacker who adapts; the system is designed to fall back to the payment signal when the conversation channel is unreliable.",
+      "caveat": "Paraphrases are hand-written, not LLM-generated, so this is a LOWER BOUND on the attack and a weak one: an attacker optimising against a known model with feedback would do considerably better. Read the evasion rate as 'at least this bad', never as a robustness guarantee.",
+      "source": "scripts/13_paraphrase_robustness.py"
+    }
   }
 }
