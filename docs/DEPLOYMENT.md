@@ -52,9 +52,18 @@ volume is the better choice and the only change is the provider.
    | Key | Value |
    | --- | --- |
    | `AEGISX_ENV` | `production` |
-   | `AEGISX_SECRET_KEY` | a fresh random string (below) |
+   | `AEGISX_JWT_SECRET` | a fresh random string, 32+ chars (below) |
    | `AEGISX_DEMO_PASSWORD` | something other than the README default |
-   | `AEGISX_ALLOWED_ORIGINS` | your Render URL, once you know it |
+
+   The names matter and are easy to get wrong: the app reads them through
+   pydantic-settings with an `AEGISX_` prefix, so they must match the field
+   names in `backend/app/config.py` exactly. A variable spelled wrongly is
+   not an error -- it is silently ignored and the insecure default is used.
+   `/api/health` is the check: it names every setting still at a default.
+   This went wrong on the first real deployment of this project, with
+   `AEGISX_SECRET_KEY` instead of `AEGISX_JWT_SECRET`, leaving a public
+   site signing tokens with a secret published in the repository.
+   | `AEGISX_CORS_ORIGINS` | your Render URL, once you know it |
 
    Generate the secret locally and paste it:
 
@@ -67,9 +76,16 @@ volume is the better choice and the only change is the provider.
 8. When it is live, open `https://<your-service>.onrender.com/api/health` and
    check `configuration_warnings` is empty. It will tell you what is wrong if
    anything is.
-9. Set `AEGISX_ALLOWED_ORIGINS` to the real URL and redeploy.
+9. Set `AEGISX_CORS_ORIGINS` to the real URL and redeploy.
 10. Sign in with `admin@aegisx.demo` and the password you set, then run one
     scenario from the attack simulator so the console is not empty.
+
+    `AEGISX_DEMO_PASSWORD` is read only when a user is CREATED
+    (`seed_if_empty` skips users that already exist), so changing it does not
+    update an account that is already there. On Render's free tier that is
+    harmless, because there is no persistent disk and every redeploy starts an
+    empty database and reseeds. Anywhere with a real disk, you must clear the
+    database or change the password through the application.
 
 ### Before you call it done
 
@@ -123,5 +139,28 @@ git revert <commit-sha>
 - It is labelled a research prototype on every screen, in a band that cannot be
   dismissed. Do not remove it.
 - `AEGISX_DEMO_PASSWORD` is never the README default in a public deployment.
-- `AEGISX_SECRET_KEY` is never committed.
+- `AEGISX_JWT_SECRET` is never committed, and never left at its default. The
+  default is in the public repository, so anyone can forge an admin token
+  against a deployment that still uses it.
 - CORS stays restricted to your own origin, never `*`.
+
+## The settings the app actually reads
+
+Generated from `backend/app/config.py`. Anything not on this list is ignored
+silently, whatever it is called.
+
+| Variable | Default | Set it in production? |
+| --- | --- | --- |
+| `AEGISX_ENV` | `development` | yes — `production` |
+| `AEGISX_JWT_SECRET` | an insecure placeholder | **yes, always** |
+| `AEGISX_CORS_ORIGINS` | permissive for local work | yes — your own origin |
+| `AEGISX_DATABASE_URL` | SQLite under `var/` | only if you have a real database |
+| `AEGISX_JWT_ALGORITHM` | `HS256` | no |
+| `AEGISX_ACCESS_TOKEN_MINUTES` | short-lived | no |
+| `AEGISX_RATE_LIMIT_PER_MINUTE` | 120 | no — raise it only to run the load test |
+| `AEGISX_LOGIN_RATE_LIMIT_PER_MINUTE` | 10 | no |
+| `AEGISX_SEED_DEMO_DATA` | on | no |
+| `AEGISX_RESULTS_DIR` / `AEGISX_MODELS_DIR` | repo paths | no |
+
+`AEGISX_DEMO_PASSWORD` is read separately, in `backend/app/seed.py`, and only
+when a user is first created.
