@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ACTION_LABEL, Card } from '../components/primitives'
 import { CoercionDetector, loadDetector } from '../detector/tfidf'
 import { tagTactics } from '../detector/tactics'
-import { api } from '../lib/api'
+import { DEMO_CUSTOMER_ID, api } from '../lib/api'
 import type { Decision } from '../lib/api'
 import { formatINR } from '../lib/format'
 
@@ -54,7 +54,7 @@ export function PhoneView() {
         const score = detector.score(convText)
         const { tactics } = tagTactics(convText)
         await api.submitEnvelope({
-          customer_id: 'CUST0001',
+          customer_id: DEMO_CUSTOMER_ID,
           score,
           tactics,
           channel: 'call',
@@ -62,7 +62,7 @@ export function PhoneView() {
         })
       }
       const d = await api.authorise({
-        customer_id: 'CUST0001',
+        customer_id: DEMO_CUSTOMER_ID,
         amount,
         payee_id: payee,
         payee_label: 'New payee',

@@ -40,20 +40,27 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-full flex-col">
       <PrototypeBand />
       <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-4 py-2">
+        {/* Two rows on narrow screens: identity and account controls stay on
+            the first, the section nav gets its own scrollable row. Letting the
+            nav wrap inline turned the header into a tall vertical column on a
+            phone and pushed everything else off to the side. */}
+        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
           <NavLink to="/" className="flex items-baseline gap-2 font-semibold tracking-tight">
             AegisX
             <span className="text-2xs font-normal text-ink-3">scam interception</span>
           </NavLink>
 
-          <nav aria-label="Main" className="ml-2 flex flex-wrap items-center gap-0.5">
+          <nav
+            aria-label="Main"
+            className="order-last -mx-1 flex w-full items-center gap-0.5 overflow-x-auto px-1 pb-0.5 md:order-none md:ml-2 md:w-auto md:overflow-visible md:pb-0"
+          >
             {NAV.filter((n) => !n.role || user).map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
                 className={({ isActive }) =>
                   clsx(
-                    'rounded px-2.5 py-1 text-xs transition-colors duration-fast',
+                    'shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors duration-fast',
                     isActive ? 'bg-surface-2 text-ink' : 'text-ink-2 hover:text-ink',
                   )
                 }
@@ -63,7 +70,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={toggle}

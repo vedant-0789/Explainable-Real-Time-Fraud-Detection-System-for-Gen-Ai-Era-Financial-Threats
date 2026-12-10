@@ -9,6 +9,16 @@
 
 export const API_BASE = import.meta.env.VITE_API_BASE ?? ''
 
+/**
+ * The customer the demo screens act as.
+ *
+ * Defined once. It was previously written inline as 'CUST0001' in three
+ * places, and the seeded ids are zero-padded to six digits -- so every demo
+ * payment from the phone view failed with "unknown customer". A constant
+ * cannot drift from itself.
+ */
+export const DEMO_CUSTOMER_ID = 'CUST000001' 
+
 const TOKEN_KEY = 'aegisx.token'
 const USER_KEY = 'aegisx.user'
 

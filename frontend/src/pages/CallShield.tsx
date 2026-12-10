@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Card, Meter } from '../components/primitives'
 import { CoercionDetector, loadDetector } from '../detector/tfidf'
 import { CRITICAL_TACTICS, TACTIC_LABELS, mergeSpans, tagTactics } from '../detector/tactics'
-import { api } from '../lib/api'
+import { DEMO_CUSTOMER_ID, api } from '../lib/api'
 import { fixed } from '../lib/format'
 
 /**
@@ -120,7 +120,7 @@ export function CallShield() {
     if (!analysis) return
     try {
       const r = await api.submitEnvelope({
-        customer_id: 'CUST0001',
+        customer_id: DEMO_CUSTOMER_ID,
         score: analysis.score,
         tactics: analysis.tactics,
         channel: 'call',

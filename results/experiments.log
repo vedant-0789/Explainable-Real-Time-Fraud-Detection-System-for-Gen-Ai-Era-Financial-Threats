@@ -74,3 +74,4 @@
 [3/5] aggregating across seeds
 [4/5] paired significance tests (pooled over seeds)
       vs conv_score_only    dPR-AUC +0.6584 [+0.6359,+0.6807] p=0.0000
+      vs gated_fusion       dPR-AUC +0.0049 [-0.0057,+0.0155] p=0.3680
