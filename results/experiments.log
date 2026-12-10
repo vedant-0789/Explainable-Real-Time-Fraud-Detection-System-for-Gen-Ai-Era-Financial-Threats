@@ -83,18 +83,18 @@
       vs rules              dPR-AUC +0.6382 [+0.6138,+0.6617] p=0.0000
       vs xgb_conv_only      dPR-AUC +0.2829 [+0.2597,+0.3041]      vs xgb_payment        dPR-AUC +0.4726 [+0.4409,+0.5036] p=0.0000
 [5/5] ablations
-ablations
-      observability 0.00 -> PR-AUC 0.2456
-      observability 0.10 -> PR-AUC 0.2863
-      observability 0.25 -> PR-AUC 0.3670
-      observability 0.50 -> PR-AUC 0.5217
-      observability 0.75 -> PR-AUC 0.6306
-      observability 1.00 -> PR-AUC 0.7449
-      disclosure envelope_score_and_strongest_tactics: PR-AUC 0.7449
-      disclosure fuller_disclosure_all_window_tactics: PR-AUC 0.7436
-      policy feature_fusion   stopped 78.8% of scam value, 3.70 false holds/1000 genuine
-      policy xgb_payment      stopped 72.8% of scam value, 12.70 false holds/1000 genuine
-      policy conv_score_only  stopped 58.4% of scam value, 8.50 false holds/1000 genuine
-      policy rules            stopped 64.4% of scam value, 24.78 false holds/1000 genuine
+      observability 0.00 -> PR-AUC 0.2713
+      observability 0.10 -> PR-AUC 0.2994
+      observability 0.25 -> PR-AUC 0.3793
+      observability 0.50 -> PR-AUC 0.5204
+      observability 0.75 -> PR-AUC 0.6107
+      observability 1.00 -> PR-AUC 0.7164
+      disclosure envelope_score_and_strongest_tactics: PR-AUC 0.7164
+      disclosure fuller_disclosure_all_window_tactics: PR-AUC 0.7147
+      policy feature_fusion   stopped 75.5% of scam value, 2.07 false holds/1000 genuine
+      policy xgb_payment      stopped 67.8% of scam value, 8.90 false holds/1000 genuine
+      policy conv_score_only  stopped 66.3% of scam value, 32.24 false holds/1000 genuine
+      policy rules            stopped 60.5% of scam value, 23.93 false holds/1000 genuine
 
-[saved] C:\Realtime explainable Fraud detection for gen-AI\Explainable-Real-Time-Fraud-Detection-System-for-Gen-Ai-Era-Financial-Threats\results\experiments.json in 5779.6s
+[saved] C:\Realtime explainable Fraud detection for gen-AI\Explainable-Real-Time-Fraud-Detection-System-for-Gen-Ai-Era-Financial-Threats\results\experiments.json in 3829.2s
+n 5779.6s

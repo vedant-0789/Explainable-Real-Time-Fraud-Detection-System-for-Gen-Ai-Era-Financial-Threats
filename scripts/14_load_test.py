@@ -152,6 +152,16 @@ def main() -> int:
             "Full request path: HTTP, auth, JSON, SQLAlchemy, feature build, "
             "model, SHAP, policy, counterfactual, audit-chain write, response."
         ),
+        "known_open_issue_latency_grows_with_table_size": (
+            "p50 rises as the payments table grows: 50ms on a fresh database, "
+            "93ms at roughly 900 rows, 176ms at 1872 rows before a composite "
+            "(customer_id, created_at) index was added. The index reduced the "
+            "growth but did NOT remove it, so the remaining cost is somewhere "
+            "other than the payment-history lookup -- SHAP and the payee-network "
+            "query are the untested suspects. UNRESOLVED. Do not quote a single "
+            "latency figure for this system without saying how many rows were in "
+            "the table when it was measured."
+        ),
         "cpu_contention_warning": (
             "Run this on an otherwise idle machine. The first measurements were "
             "taken while scripts/04_experiments.py was saturating every core, "

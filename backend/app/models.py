@@ -16,7 +16,8 @@ from __future__ import annotations
 import datetime as dt
 
 from sqlalchemy import (
-    Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint,
+    Boolean, DateTime, Float, ForeignKey, Index, Integer, JSON, String, Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -55,6 +56,15 @@ class Customer(Base):
 
 class Payment(Base):
     __tablename__ = "payments"
+    # Composite, not two single-column indexes. Every feature build asks for
+    # one customer's payments inside a time window, and SQLite uses only ONE
+    # index per table scan -- so it filtered on customer_id and then walked
+    # the rest. scripts/14_load_test.py measured p50 rising from 55ms on a
+    # fresh database to 176ms at 1,872 payments, which is the shape of a scan
+    # rather than a lookup.
+    __table_args__ = (
+        Index("ix_payments_customer_created", "customer_id", "created_at"),
+    )
     id: Mapped[str] = mapped_column(String(40), primary_key=True)
     customer_id: Mapped[str] = mapped_column(String(32), ForeignKey("customers.id"), index=True)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True), default=_now, index=True)

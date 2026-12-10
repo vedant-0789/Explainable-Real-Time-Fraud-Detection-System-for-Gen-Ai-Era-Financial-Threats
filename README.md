@@ -225,6 +225,27 @@ It is also the clearest direction for future work: detecting coercion reliably
 needs features that a paraphrase cannot move — turn-taking, call duration,
 who initiated, how the request escalates — not better word lists.
 
+## Known open issues
+
+These are unresolved, not hidden. Each is reproducible with a script in the
+repository.
+
+- **End-to-end latency grows with the size of the payments table.** p50 is
+  about 50 ms on a fresh database, 93 ms at roughly 900 payments and 176 ms at
+  1,872. Adding a composite `(customer_id, created_at)` index reduced the
+  growth but did not remove it, so the remaining cost is somewhere other than
+  the payment-history lookup; SHAP and the payee-network query are the untested
+  suspects. Never quote a single latency figure for this system without saying
+  how many rows were in the table. (`scripts/14_load_test.py`)
+- **Throughput does not improve with concurrency.** One uvicorn worker and
+  SQLite's single writer, so roughly 4–19 requests per second regardless. WAL
+  stopped it returning 500s under load; it did not make it concurrent. Postgres
+  is the real fix and was cut from scope deliberately.
+- **`scripts/06_policy.py` and `scripts/07_faithfulness.py` were never
+  written.** The cost sensitivity sweep and the RQ-e faithfulness check are not
+  done. The research page lists them as not produced rather than filling the
+  space with placeholder numbers.
+
 ## Limitations
 
 No public dataset pairs scam conversations with the payments they cause, so the
