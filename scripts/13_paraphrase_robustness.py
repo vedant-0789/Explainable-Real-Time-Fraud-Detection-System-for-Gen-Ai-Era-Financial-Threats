@@ -122,6 +122,33 @@ def main() -> int:
     dest = ROOT / "results" / "paraphrase_robustness.json"
     dest.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"\n[+] -> {dest}")
+
+    # Write the limitation into the model card too. 05_train_production_model.py
+    # regenerates that card from scratch, so a limitation added by hand is
+    # silently dropped the next time the model is retrained -- which is exactly
+    # when someone is most likely to read it. Re-run this script after training.
+    card_path = ROOT / "models" / "MODEL_CARD.json"
+    if card_path.exists():
+        card = json.loads(card_path.read_text(encoding="utf-8"))
+        card.setdefault("limitations", {})["paraphrase_robustness"] = {
+            "evasion_rate": evasion_rate,
+            "caught_before": caught_o, "caught_after": caught_p,
+            "n_pairs": len(PAIRS),
+            "rules_caught_before": int(rules_o.sum()),
+            "rules_caught_after": int(rules_p.sum()),
+            "statement": (
+                "Hand-written paraphrases that preserve coercive intent evade every "
+                "message this model caught, and the tactic-rule fallback fails with "
+                "it. This model must not be relied on against an attacker who "
+                "adapts. The system is designed to fall back to the payment signal "
+                "when the conversation channel is unreliable."
+            ),
+            "caveat": out["caveat"],
+            "source": "scripts/13_paraphrase_robustness.py",
+        }
+        card_path.write_text(json.dumps(card, indent=2, ensure_ascii=False),
+                             encoding="utf-8")
+        print(f"[+] -> {card_path} (limitations.paraphrase_robustness)")
     return 0
 
 

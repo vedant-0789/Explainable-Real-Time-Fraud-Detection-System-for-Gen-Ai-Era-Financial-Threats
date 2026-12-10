@@ -9,17 +9,57 @@ import { useAsync } from '../lib/hooks'
  * has not produced yet is shown as missing rather than filled in.
  */
 
-interface Agg { mean: number; lo?: number; hi?: number; sd?: number }
+// These mirror the exact shape scripts/04_experiments.py writes. They were
+// previously written from a guess made before that script had ever finished,
+// and the guess was wrong in six places -- so TypeScript cheerfully validated
+// `pr_auc.lo` against a type that also said `lo`, and every CI cell on the
+// research page rendered an em dash. A type copied from the producer catches
+// this; a type copied from the consumer's assumptions cannot.
+interface Agg {
+  mean: number
+  std?: number
+  ci95_lo?: number
+  ci95_hi?: number
+  per_seed?: number[]
+}
 interface ModelAgg { [metric: string]: Agg }
+interface SigEntry {
+  observed_delta: number
+  ci_lo: number
+  ci_hi: number
+  p_value: number
+  n_boot?: number
+}
 interface Experiments {
-  config?: Record<string, unknown>
+  protocol?: {
+    seeds?: number[]
+    split?: string
+    tau_minutes?: number
+    tau_selection?: Record<string, unknown>
+  }
   aggregate?: Record<string, ModelAgg>
-  significance?: { model: string; delta: number; p_value: number; p_holm: number; significant: boolean }[]
-  observability?: { observability: number; pr_auc: Agg; recall_at_fpr?: Agg }[]
-  privacy?: { variant: string; description?: string; pr_auc: Agg }[]
-  policy?: Record<string, { money_saved_inr?: number; false_holds_per_1000?: number; action_mix?: Record<string, number>; recall?: number }>
-  tau_minutes?: number
-  seeds?: number[]
+  significance_vs_ours?: Record<string, SigEntry>
+  holm_correction?: Record<string, {
+    p_value: number; holm_threshold: number; significant: boolean
+  }>
+  rq_b_observability?: {
+    observability: number
+    pr_auc_mean: number
+    pr_auc_std?: number
+    'recall_at_fpr_0.001_mean'?: number
+  }[]
+  rq_c_privacy?: {
+    disclosure: string
+    share_score_only?: boolean
+    pr_auc_mean: number
+    'recall_at_fpr_0.001_mean'?: number
+  }[]
+  policy?: Record<string, {
+    mean_net_benefit?: number
+    mean_scam_value_stopped_pct?: number
+    mean_false_holds_per_1000?: number
+  }>
+  runtime_seconds?: number
 }
 
 const PRETTY: Record<string, string> = {
@@ -85,7 +125,7 @@ export function Research() {
               {exp?.aggregate && (
                 <Card
                   title="Main comparison"
-                  subtitle={`${(exp.seeds ?? []).length} seeds, temporal split, 95% bootstrap CIs. Time constant τ = ${exp.tau_minutes ?? '—'} min, fitted once on seed-0 validation and then frozen.`}
+                  subtitle={`${(exp.protocol?.seeds ?? []).length} seeds, ${exp.protocol?.split ?? 'temporal'} split, 95% bootstrap CIs. Time constant τ = ${exp.protocol?.tau_minutes ?? '—'} min, fitted once on seed-0 validation and then frozen.`}
                 >
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
@@ -115,12 +155,12 @@ export function Research() {
                               <td className="py-1.5">{PRETTY[k] ?? k}</td>
                               <td className="num py-1.5 text-right">{fixed(m['pr_auc']?.mean, 4)}</td>
                               <td className="num py-1.5 text-right text-ink-3">
-                                {m['pr_auc']?.lo !== undefined
-                                  ? `${fixed(m['pr_auc'].lo, 3)}–${fixed(m['pr_auc'].hi, 3)}`
+                                {m['pr_auc']?.ci95_lo !== undefined
+                                  ? `${fixed(m['pr_auc'].ci95_lo, 3)}–${fixed(m['pr_auc'].ci95_hi, 3)}`
                                   : '—'}
                               </td>
                               <td className="num py-1.5 text-right">
-                                {fixed(m['recall_at_fpr']?.mean, 4)}
+                                {fixed(m['recall_at_fpr_0.001']?.mean, 4)}
                               </td>
                               <td className="num py-1.5 text-right">{fixed(m['roc_auc']?.mean, 4)}</td>
                               <td className="num py-1.5 text-right">{fixed(m['ece']?.mean, 4)}</td>
@@ -137,7 +177,7 @@ export function Research() {
                 </Card>
               )}
 
-              {exp?.significance && exp.significance.length > 0 && (
+              {exp?.significance_vs_ours && Object.keys(exp.significance_vs_ours).length > 0 && (
                 <Card
                   title="Is the gain real?"
                   subtitle="Paired bootstrap on identical test rows, Holm–Bonferroni corrected across all comparisons"
@@ -147,38 +187,50 @@ export function Research() {
                       <tr>
                         <th scope="col" className="pb-2 text-left">Ours vs</th>
                         <th scope="col" className="pb-2 text-right">Δ PR-AUC</th>
+                        <th scope="col" className="pb-2 text-right">95% CI</th>
                         <th scope="col" className="pb-2 text-right">p</th>
-                        <th scope="col" className="pb-2 text-right">p (Holm)</th>
                         <th scope="col" className="pb-2 text-right">Verdict</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {exp.significance.map((s) => (
-                        <tr key={s.model} className="border-t border-border/60">
-                          <td className="py-1.5">{PRETTY[s.model] ?? s.model}</td>
-                          <td className="num py-1.5 text-right">
-                            {s.delta >= 0 ? '+' : ''}{fixed(s.delta, 4)}
-                          </td>
-                          <td className="num py-1.5 text-right">{s.p_value.toFixed(4)}</td>
-                          <td className="num py-1.5 text-right">{s.p_holm.toFixed(4)}</td>
-                          <td className="py-1.5 text-right">
-                            <span className={s.significant ? 'text-risk-low' : 'text-ink-3'}>
-                              {s.significant ? 'significant' : 'not significant'}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
+                      {Object.entries(exp.significance_vs_ours)
+                        .sort((a, b) => a[1].observed_delta - b[1].observed_delta)
+                        .map(([key, v]) => {
+                          const other = key.split('_vs_')[1] ?? key
+                          const sig = exp.holm_correction?.[key]?.significant ?? false
+                          return (
+                            <tr key={key} className="border-t border-border/60">
+                              <td className="py-1.5">{PRETTY[other] ?? other}</td>
+                              <td className="num py-1.5 text-right">
+                                {v.observed_delta >= 0 ? '+' : ''}{fixed(v.observed_delta, 4)}
+                              </td>
+                              <td className="num py-1.5 text-right text-ink-3">
+                                {fixed(v.ci_lo, 4)}–{fixed(v.ci_hi, 4)}
+                              </td>
+                              <td className="num py-1.5 text-right">{v.p_value.toFixed(4)}</td>
+                              <td className="py-1.5 text-right">
+                                <span className={sig ? 'text-risk-low' : 'text-risk-medium'}>
+                                  {sig ? 'significant' : 'not significant'}
+                                </span>
+                              </td>
+                            </tr>
+                          )
+                        })}
                     </tbody>
                   </table>
                   <p className="mt-2 text-2xs text-ink-3">
-                    Significance here is a statement about the simulator, not about the world. It
-                    says the gain is not sampling noise; it does not say the simulated link between
-                    a conversation and a payment resembles a real one.
+                    <strong className="text-ink">Read the bottom row first.</strong> Against late
+                    fusion — the obvious simpler alternative, which scores each channel separately
+                    and combines the two scores — our gain is not statistically significant. Feature
+                    fusion beats every other baseline here, but it is not reliably better than
+                    stacking, and we do not claim it is. Significance is also a statement about the
+                    simulator, not the world: it says the gain is not sampling noise, not that the
+                    simulated link between a conversation and a payment resembles a real one.
                   </p>
                 </Card>
               )}
 
-              {exp?.observability && exp.observability.length > 0 && (
+              {exp?.rq_b_observability && exp.rq_b_observability.length > 0 && (
                 <Card
                   title="RQ-b — what if only some customers run the shield?"
                   subtitle="Conversation evidence is randomly withheld for a fraction of customers"
@@ -188,18 +240,16 @@ export function Research() {
                       <tr>
                         <th scope="col" className="pb-2 text-left">Coverage</th>
                         <th scope="col" className="pb-2 text-right">PR-AUC</th>
-                        <th scope="col" className="pb-2 text-right">95% CI</th>
+                        <th scope="col" className="pb-2 text-right">R@0.1% FPR</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {exp.observability.map((o) => (
+                      {exp.rq_b_observability.map((o) => (
                         <tr key={o.observability} className="border-t border-border/60">
                           <td className="num py-1.5">{pct(o.observability, 0)}</td>
-                          <td className="num py-1.5 text-right">{fixed(o.pr_auc.mean, 4)}</td>
-                          <td className="num py-1.5 text-right text-ink-3">
-                            {o.pr_auc.lo !== undefined
-                              ? `${fixed(o.pr_auc.lo, 3)}–${fixed(o.pr_auc.hi, 3)}`
-                              : '—'}
+                          <td className="num py-1.5 text-right">{fixed(o.pr_auc_mean, 4)}</td>
+                          <td className="num py-1.5 text-right text-ink-2">
+                            {fixed(o['recall_at_fpr_0.001_mean'], 4)}
                           </td>
                         </tr>
                       ))}
@@ -213,7 +263,7 @@ export function Research() {
                 </Card>
               )}
 
-              {exp?.privacy && exp.privacy.length > 0 && (
+              {exp?.rq_c_privacy && exp.rq_c_privacy.length > 0 && (
                 <Card
                   title="RQ-c — what does privacy cost?"
                   subtitle="Progressively less is disclosed to the bank"
@@ -223,23 +273,21 @@ export function Research() {
                       <tr>
                         <th scope="col" className="pb-2 text-left">What the bank receives</th>
                         <th scope="col" className="pb-2 text-right">PR-AUC</th>
-                        <th scope="col" className="pb-2 text-right">95% CI</th>
+                        <th scope="col" className="pb-2 text-right">R@0.1% FPR</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {exp.privacy.map((p) => (
-                        <tr key={p.variant} className="border-t border-border/60">
+                      {exp.rq_c_privacy.map((v) => (
+                        <tr key={v.disclosure} className="border-t border-border/60">
                           <td className="py-1.5">
-                            <div>{p.variant.replace(/_/g, ' ')}</div>
-                            {p.description && (
-                              <div className="text-2xs text-ink-3">{p.description}</div>
+                            <div>{v.disclosure.replace(/_/g, ' ')}</div>
+                            {v.share_score_only && (
+                              <div className="text-2xs text-accent">what we actually send</div>
                             )}
                           </td>
-                          <td className="num py-1.5 text-right">{fixed(p.pr_auc.mean, 4)}</td>
-                          <td className="num py-1.5 text-right text-ink-3">
-                            {p.pr_auc.lo !== undefined
-                              ? `${fixed(p.pr_auc.lo, 3)}–${fixed(p.pr_auc.hi, 3)}`
-                              : '—'}
+                          <td className="num py-1.5 text-right">{fixed(v.pr_auc_mean, 4)}</td>
+                          <td className="num py-1.5 text-right text-ink-2">
+                            {fixed(v['recall_at_fpr_0.001_mean'], 4)}
                           </td>
                         </tr>
                       ))}
@@ -262,13 +310,16 @@ export function Research() {
                     <thead>
                       <tr>
                         <th scope="col" className="pb-2 text-left">Model</th>
-                        <th scope="col" className="pb-2 text-right">Money saved</th>
+                        <th scope="col" className="pb-2 text-right">Net benefit</th>
+                        <th scope="col" className="pb-2 text-right">Scam value stopped</th>
                         <th scope="col" className="pb-2 text-right">False holds / 1,000 genuine</th>
-                        <th scope="col" className="pb-2 text-right">Scam recall</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {Object.entries(exp.policy).map(([k, v]) => (
+                      {Object.entries(exp.policy)
+                        .sort((a, b) => (b[1].mean_scam_value_stopped_pct ?? 0)
+                                      - (a[1].mean_scam_value_stopped_pct ?? 0))
+                        .map(([k, v]) => (
                         <tr
                           key={k}
                           className={
@@ -279,20 +330,28 @@ export function Research() {
                         >
                           <td className="py-1.5">{PRETTY[k] ?? k}</td>
                           <td className="num py-1.5 text-right">
-                            {formatINRCompact(v.money_saved_inr)}
+                            {formatINRCompact(v.mean_net_benefit)}
                           </td>
                           <td className="num py-1.5 text-right">
-                            {fixed(v.false_holds_per_1000, 2)}
+                            {v.mean_scam_value_stopped_pct !== undefined
+                              ? `${v.mean_scam_value_stopped_pct.toFixed(1)}%`
+                              : '—'}
                           </td>
-                          <td className="num py-1.5 text-right">{fixed(v.recall, 3)}</td>
+                          <td className="num py-1.5 text-right">
+                            {fixed(v.mean_false_holds_per_1000, 2)}
+                          </td>
                           </tr>
                       ))}
                     </tbody>
                   </table>
                   <p className="mt-2 max-w-2xl text-2xs text-ink-3">
-                    Money saved is measured against approving everything, on simulated volumes, at a
-                    base rate we chose and stated. Treat it as a relative comparison between models
-                    and not as a forecast of what any bank would save.
+                    Net benefit is money saved minus the cost of friction on genuine payments,
+                    measured against approving everything, on simulated volumes, at a base rate we
+                    chose and stated. Treat it as a relative comparison between models, never as a
+                    forecast of what any bank would save. The column that matters for a customer is
+                    the last one: fusion stops more scam value than the payment-only model
+                    <em>and</em> holds roughly a third as many genuine payments, which is the whole
+                    argument for reading the conversation at all.
                   </p>
                   {costs.data && (
                     <details className="mt-3">

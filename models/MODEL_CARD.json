@@ -1,8 +1,8 @@
 {
   "name": "AegisX fused scam-payment risk model",
   "version": "0.1.0",
-  "git_revision": "6cb74c7",
-  "created_utc": "2026-12-10T14:39:49Z",
+  "git_revision": "d84dc2f",
+  "created_utc": "2026-12-10T15:30:59Z",
   "intended_use": "RESEARCH PROTOTYPE ONLY. Scores a pre-authorisation payment for authorised-push-payment scam risk, using payment behaviour plus a privacy-preserving conversation envelope. It must not be used to authorise or block real money.",
   "out_of_scope": [
     "card-not-present or merchant fraud (different mechanism entirely)",
@@ -75,6 +75,7 @@
     "scam_contact_rate": 0.45,
     "conversation_observed_rate": 0.65,
     "ambient_conversations_per_day": 1.4,
+    "balance_log_offset_mu": 1.6,
     "legit_conversation_prompted_rate": 0.22,
     "legit_prompt_delay_median_min": 11.0,
     "large_legit_to_new_payee_rate": 0.18,
@@ -101,30 +102,30 @@
     "n_test": 78506,
     "n_test_scams": 187,
     "metrics": {
-      "pr_auc": 0.7547694247104182,
-      "roc_auc": 0.9949221792978435,
-      "ece": 0.007216071327133593,
+      "pr_auc": 0.7363295095719848,
+      "roc_auc": 0.9951257892017515,
+      "ece": 0.007494731725536418,
       "base_rate": 0.0023819835426591596,
-      "recall_at_fpr_0.0001": 0.6256684491978609,
-      "recall_at_fpr_0.001": 0.7058823529411765,
-      "recall_at_fpr_0.005": 0.8074866310160428,
-      "recall_at_fpr_0.01": 0.8449197860962567,
-      "precision_at_100": 0.97,
-      "precision_at_500": 0.302,
-      "precision_at_1000": 0.16
+      "recall_at_fpr_0.0001": 0.5989304812834224,
+      "recall_at_fpr_0.001": 0.7005347593582888,
+      "recall_at_fpr_0.005": 0.7914438502673797,
+      "recall_at_fpr_0.01": 0.839572192513369,
+      "precision_at_100": 0.98,
+      "precision_at_500": 0.292,
+      "precision_at_1000": 0.157
     },
     "pr_auc_bootstrap_ci95": {
-      "mean": 0.754547976174007,
-      "lo": 0.6975057217731739,
-      "hi": 0.8049809621245321,
+      "mean": 0.7357756800682604,
+      "lo": 0.6746711350410067,
+      "hi": 0.787733163030972,
       "n_boot": 600
     }
   },
   "latency_ms": {
-    "p50": 2.281,
-    "p95": 2.822
+    "p50": 2.298,
+    "p95": 3.431
   },
-  "fit_seconds": 7.86,
+  "fit_seconds": 11.75,
   "known_limitations": [
     "Trained on simulated linkage; absolute numbers do not transfer to a real bank.",
     "The conversation detector is a linear n-gram model on SMS-style text, evaluated on corpora that are partly LLM-generated.",
@@ -148,7 +149,7 @@
       "n_pairs": 12,
       "rules_caught_before": 11,
       "rules_caught_after": 2,
-      "statement": "Hand-written paraphrases that preserve coercive intent evade every message this model caught. The tactic-rule fallback fails with it. This model must not be relied on against an attacker who adapts; the system is designed to fall back to the payment signal when the conversation channel is unreliable.",
+      "statement": "Hand-written paraphrases that preserve coercive intent evade every message this model caught, and the tactic-rule fallback fails with it. This model must not be relied on against an attacker who adapts. The system is designed to fall back to the payment signal when the conversation channel is unreliable.",
       "caveat": "Paraphrases are hand-written, not LLM-generated, so this is a LOWER BOUND on the attack and a weak one: an attacker optimising against a known model with feedback would do considerably better. Read the evasion rate as 'at least this bad', never as a robustness guarantee.",
       "source": "scripts/13_paraphrase_robustness.py"
     }

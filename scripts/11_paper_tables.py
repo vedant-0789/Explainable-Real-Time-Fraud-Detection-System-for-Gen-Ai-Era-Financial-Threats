@@ -85,50 +85,91 @@ def main() -> int:
         if OURS in agg and "PaymentOnlyPRAUC" in macros:
             lift = float(macros["OursPRAUC"]) / float(macros["PaymentOnlyPRAUC"]) - 1
             macros["FusionLiftPct"] = f"{lift * 100:.0f}"
-        if exp.get("tau_minutes") is not None:
-            macros["TauMinutes"] = f"{exp['tau_minutes']:.0f}"
-        macros["NSeeds"] = str(len(exp.get("seeds", [])))
+        proto = exp.get("protocol") or {}
+        if proto.get("tau_minutes") is not None:
+            macros["TauMinutes"] = f"{proto['tau_minutes']:.0f}"
+        macros["NSeeds"] = str(len(proto.get("seeds", [])))
+        pol_ff = (exp.get("policy") or {}).get("feature_fusion") or {}
+        if pol_ff:
+            macros["PolicyScamStopped"] = f"{pol_ff['mean_scam_value_stopped_pct']:.1f}"
+            macros["PolicyFalseHolds"] = f"{pol_ff['mean_false_holds_per_1000']:.2f}"
 
-        if exp.get("significance"):
+        sig = exp.get("significance_vs_ours") or {}
+        holm = exp.get("holm_correction") or {}
+        if sig:
             L = ["% generated -- do not edit", "\\begin{table}[t]", "\\centering",
                  "\\caption{Paired bootstrap on identical test rows, "
                  "Holm--Bonferroni corrected.}", "\\label{tab:sig}",
                  "\\begin{tabular}{lccc}", "\\toprule",
-                 "Ours vs & $\\Delta$PR-AUC & $p$ & $p_{\\mathrm{Holm}}$ \\\\", "\\midrule"]
-            for s in exp["significance"]:
-                star = "$^{*}$" if s.get("significant") else ""
-                L.append(f"{PRETTY.get(s['model'], esc(s['model']))} & "
-                         f"{s['delta']:+.4f} & {s['p_value']:.4f} & "
-                         f"{s['p_holm']:.4f}{star} \\\\")
+                 "Ours vs & $\\Delta$PR-AUC [95\\% CI] & $p$ & Sig. \\\\", "\\midrule"]
+            for key, v in sorted(sig.items(), key=lambda kv: -kv[1]["observed_delta"]):
+                other = key.split("_vs_", 1)[1]
+                h = holm.get(key, {})
+                ok = bool(h.get("significant"))
+                L.append(f"{PRETTY.get(other, esc(other))} & "
+                         f"{v['observed_delta']:+.4f} "
+                         f"[{v['ci_lo']:+.4f}, {v['ci_hi']:+.4f}] & "
+                         f"{v['p_value']:.4f} & {'yes' if ok else 'no'} \\\\")
             L += ["\\bottomrule", "\\end{tabular}",
-                  "\\\\[2pt]\\footnotesize $^{*}$ significant at 0.05 after correction.",
+                  "\\\\[2pt]\\footnotesize Significance after Holm--Bonferroni "
+                  "correction across the family at $\\alpha=0.05$.",
                   "\\end{table}"]
             (OUT / "table_significance.tex").write_text("\n".join(L), encoding="utf-8")
             written.append("table_significance.tex")
+        else:
+            missing.append("table_significance.tex (no significance_vs_ours)")
 
-        if exp.get("observability"):
+        obs = exp.get("rq_b_observability") or []
+        if obs:
             L = ["% generated -- do not edit", "\\begin{table}[t]", "\\centering",
                  "\\caption{RQ-b. Detection as handset coverage varies.}",
-                 "\\label{tab:rqb}", "\\begin{tabular}{cc}", "\\toprule",
-                 "Coverage & PR-AUC \\\\", "\\midrule"]
-            for o in exp["observability"]:
+                 "\\label{tab:rqb}", "\\begin{tabular}{ccc}", "\\toprule",
+                 "Coverage & PR-AUC & R@0.1\\% FPR \\\\", "\\midrule"]
+            for o in obs:
                 L.append(f"{o['observability'] * 100:.0f}\\% & "
-                         f"{fmt(o['pr_auc']['mean'], 4)} \\\\")
+                         f"{o['pr_auc_mean']:.4f} & "
+                         f"{o['recall_at_fpr_0.001_mean']:.4f} \\\\")
             L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
             (OUT / "table_observability.tex").write_text("\n".join(L), encoding="utf-8")
             written.append("table_observability.tex")
+        else:
+            missing.append("table_observability.tex (no rq_b_observability)")
 
-        if exp.get("privacy"):
+        priv = exp.get("rq_c_privacy") or []
+        if priv:
             L = ["% generated -- do not edit", "\\begin{table}[t]", "\\centering",
                  "\\caption{RQ-c. What the bank receives, against detection.}",
-                 "\\label{tab:rqc}", "\\begin{tabular}{lc}", "\\toprule",
-                 "Disclosed to the bank & PR-AUC \\\\", "\\midrule"]
-            for p in exp["privacy"]:
-                L.append(f"{esc(p['variant'].replace('_', ' '))} & "
-                         f"{fmt(p['pr_auc']['mean'], 4)} \\\\")
+                 "\\label{tab:rqc}", "\\begin{tabular}{lcc}", "\\toprule",
+                 "Disclosed to the bank & PR-AUC & R@0.1\\% FPR \\\\", "\\midrule"]
+            for v in priv:
+                L.append(f"{esc(v['disclosure'].replace('_', ' '))} & "
+                         f"{v['pr_auc_mean']:.4f} & "
+                         f"{v['recall_at_fpr_0.001_mean']:.4f} \\\\")
             L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
             (OUT / "table_privacy.tex").write_text("\n".join(L), encoding="utf-8")
             written.append("table_privacy.tex")
+        else:
+            missing.append("table_privacy.tex (no rq_c_privacy)")
+
+        pol = exp.get("policy") or {}
+        if pol:
+            L = ["% generated -- do not edit", "\\begin{table}[t]", "\\centering",
+                 "\\caption{Cost-sensitive policy outcomes, averaged over seeds. "
+                 "Money figures are re-priored to the assumed population rate.}",
+                 "\\label{tab:policy}", "\\begin{tabular}{lcc}", "\\toprule",
+                 "Model & Scam value stopped & False holds / 1000 genuine \\\\",
+                 "\\midrule"]
+            for name, v in sorted(pol.items(),
+                                  key=lambda kv: -kv[1]["mean_scam_value_stopped_pct"]):
+                L.append(f"{PRETTY.get(name, esc(name))} & "
+                         f"{v['mean_scam_value_stopped_pct']:.1f}\\% & "
+                         f"{v['mean_false_holds_per_1000']:.2f} \\\\")
+            L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+            (OUT / "table_policy.tex").write_text("\n".join(L), encoding="utf-8")
+            written.append("table_policy.tex")
+        else:
+            missing.append("table_policy.tex (no policy)")
+
     else:
         missing.append("experiments.json (run scripts/04_experiments.py)")
 
