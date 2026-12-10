@@ -1,0 +1,37 @@
+{
+  "n_scam_call": 20,
+  "n_benign_call": 20,
+  "model_pr_auc_on_calls": 0.6468287288547777,
+  "model_roc_auc_on_calls": 0.625,
+  "model_recall_at_0.5": 0.2,
+  "model_median_scam_score": 0.04141295785271127,
+  "model_median_benign_score": 0.021835203030663296,
+  "rules_recall": 0.7,
+  "rules_false_positive_rate": 0.35,
+  "rules_pr_auc": 0.6166666666666667,
+  "sms_test_pr_auc": 0.9726496081257129,
+  "transfer_gap_pr_auc": 0.32582087927093517,
+  "worst_misses": [
+    {
+      "text": "Mummy jaldi aathi hazaar bhej do, doctor admission ke liye maang rahe hain",
+      "score": 0.0022378921162485993
+    },
+    {
+      "text": "Install this app so I can guide you through the screen",
+      "score": 0.0027479893347588068
+    },
+    {
+      "text": "This is a confidential investigation, you cannot discuss it with family",
+      "score": 0.004682991198777802
+    },
+    {
+      "text": "Now transfer your balance to this safe account so the fraudsters cannot reach it",
+      "score": 0.004781352181667039
+    },
+    {
+      "text": "Just read out the code that came to your phone, I will do the rest",
+      "score": 0.004993362504820956
+    }
+  ],
+  "interpretation": "The learned detector was trained on SMS and chat corpora because no public corpus of scam CALL transcripts exists under a usable licence. It does not transfer: the sentences that carry coercion in speech are short, polite and unremarkable in isolation, and carry none of the promotional surface that marks SMS scams. The hand-written tactic rules, which encode coercion directly rather than learning it from SMS, do not share this blind spot. Authored positives can only make our own model look worse, which is why authoring them here is safe."
+}

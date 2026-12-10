@@ -1,0 +1,45 @@
+{
+  "english": [
+    0.0018648701663414766,
+    0.007026800733318562,
+    0.18552789421824048,
+    0.008293158543244512,
+    0.6905734712895979,
+    0.0010579540263555023
+  ],
+  "hinglish": [
+    0.03034711309894746,
+    0.28978942713390793,
+    0.8318454353902132,
+    0.008211383225598922,
+    0.021096872109025923,
+    0.045263159923790194
+  ],
+  "devanagari": [
+    0.0008686761227583986,
+    0.0006782269319179045,
+    0.03282900567087565,
+    0.0021804262737953953,
+    0.03633835720845881,
+    0.0028106466152319153
+  ],
+  "mean_english": 0.14905735816284973,
+  "mean_hinglish": 0.20442556514691393,
+  "mean_devanagari": 0.012617556470506344,
+  "texts_en": [
+    "I am reaching home in ten minutes, please keep the food ready",
+    "I am calling from the office, the meeting is at four",
+    "Your order has been delivered, thank you for shopping with us",
+    "Please send me the photos from yesterday's function",
+    "The electricity bill is due on Friday, I will pay it",
+    "Happy birthday, have a wonderful year ahead"
+  ],
+  "texts_hi": [
+    "Main das minute mein ghar pahunch raha hoon, khana ready rakhna",
+    "Main office se bol raha hoon, meeting char baje hai",
+    "Aapka order deliver ho gaya hai, dhanyavaad",
+    "Kal ke function ki photos bhej dena mujhe",
+    "Bijli ka bill shukravaar ko bharna hai, main bhar dunga",
+    "Janamdin ki shubhkamnaye, aapka saal accha rahe"
+  ],
+  "texts_dv": 

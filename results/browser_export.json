@@ -1,0 +1,55 @@
+{
+  "sweep": [
+    {
+      "top_k": 5000,
+      "kept": 5000,
+      "bytes": 242427,
+      "pr_auc": 0.95332,
+      "pr_auc_drop_vs_full": 0.01302,
+      "max_abs_score_delta": 0.91277,
+      "full_pipeline_pr_auc": 0.96633,
+      "chosen": false
+    },
+    {
+      "top_k": 10000,
+      "kept": 10000,
+      "bytes": 487574,
+      "pr_auc": 0.96731,
+      "pr_auc_drop_vs_full": -0.00097,
+      "max_abs_score_delta": 0.70384,
+      "full_pipeline_pr_auc": 0.96633,
+      "chosen": false
+    },
+    {
+      "top_k": 20000,
+      "kept": 20000,
+      "bytes": 984726,
+      "pr_auc": 0.96832,
+      "pr_auc_drop_vs_full": -0.00199,
+      "max_abs_score_delta": 0.33338,
+      "full_pipeline_pr_auc": 0.96633,
+      "chosen": false
+    },
+    {
+      "top_k": 40000,
+      "kept": 40000,
+      "bytes": 2005850,
+      "pr_auc": 0.96633,
+      "pr_auc_drop_vs_full": 0.0,
+      "max_abs_score_delta": 0.0,
+      "full_pipeline_pr_auc": 0.96633,
+      "chosen": true
+    }
+  ],
+  "shipped": {
+    "path": "C:\\Realtime explainable Fraud detection for gen-AI\\Explainable-Real-Time-Fraud-Detection-System-for-Gen-Ai-Era-Financial-Threats\\frontend\\public\\models\\coercion-linear.json",
+    "bytes": 2005850,
+    "kept": 40000,
+    "total": 40000
+  },
+  "pruning_cost": {
+    "max_abs_delta": 5.828670879282072e-16,
+    "mean_abs_delta": 1.3269279338506967e-16,
+    "note": "full scikit-learn pipeline vs the pruned exported weights"
+  }
+}

@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Semantic tokens. Light and dark are the SAME token names, so no component
+   needs a dark: variant for colour -- only for the rare case where a border
+   weight or an opacity must differ. @see docs/DESIGN.md */
+:root {
+  --canvas: 251 251 250;
+  --surface: 255 255 255;
+  --surface-2: 244 244 242;
+  --border: 227 227 223;
+  --ink: 26 28 30;
+  --ink-2: 92 97 102;
+  --ink-3: 139 145 150;
+  --accent: 47 93 138;
+  --risk-low: 47 111 78;
+  --risk-medium: 138 106 22;
+  --risk-high: 161 82 26;
+  --risk-critical: 155 44 44;
+  color-scheme: light;
+}
+
+[data-theme='dark'] {
+  --canvas: 14 16 18;
+  --surface: 23 25 28;
+  --surface-2: 31 34 38;
+  --border: 43 47 52;
+  --ink: 236 238 240;
+  --ink-2: 160 166 172;
+  --ink-3: 112 119 125;
+  --accent: 111 162 209;
+  --risk-low: 95 174 134;
+  --risk-medium: 210 168 68;
+  --risk-high: 224 139 74;
+  --risk-critical: 232 109 109;
+  color-scheme: dark;
+}
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply bg-canvas text-ink font-sans text-sm; }
+  h1, h2, h3 { @apply text-ink font-semibold tracking-tight; }
+  /* Money and IDs align down a column. */
+  .num { font-variant-numeric: tabular-nums; @apply font-mono; }
+  :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-canvas; }
+  ::selection { @apply bg-accent/20; }
+}
+
+@layer components {
+  .card { @apply bg-surface rounded-card ring-1 ring-border; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded px-3 py-1.5
+           text-sm font-medium transition-colors duration-fast
+           disabled:opacity-45 disabled:cursor-not-allowed;
+  }
+  .btn-primary { @apply btn bg-accent text-white hover:bg-accent/90; }
+  .btn-ghost   { @apply btn ring-1 ring-border text-ink hover:bg-surface-2; }
+  .btn-danger  { @apply btn bg-risk-critical text-white hover:bg-risk-critical/90; }
+  .pill {
+    @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5
+           text-2xs font-semibold uppercase tracking-wide ring-1;
+  }
+  .label { @apply text-2xs font-semibold uppercase tracking-wider text-ink-3; }
+  .skel  { @apply animate-pulse rounded bg-surface-2; }
+  th { @apply label text-left font-semibold; }
+}
+
+/* Motion is informational. If the user does not want it, they get none. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

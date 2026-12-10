@@ -42,7 +42,16 @@ MODELS = ROOT / "models"
 WORD_RE = re.compile(r"(?u)\b\w\w+\b")
 
 
-def build_pipeline(seed: int = 0, max_word: int = 40_000, max_char: int = 60_000) -> Pipeline:
+# Vocabulary caps. Chosen so the WHOLE model fits in a browser payload and no
+# pruning is needed: the model that runs on the device is then bit-for-bit the
+# model that was measured offline, and `pruned_below_abs_coef` is 0.
+#
+# We tried the other way round first -- train big, prune on export -- and
+# measured it: pruning 100k features to 10k barely moved PR-AUC (ranking is
+# robust) but moved individual SCORES by up to 0.52. Since the score feeds a
+# cost-sensitive policy that compares it against rupee thresholds, per-score
+# fidelity is what matters, not ranking. See results/browser_export.json.
+def build_pipeline(seed: int = 0, max_word: int = 15_000, max_char: int = 25_000) -> Pipeline:
     """word(1,2) + char_wb(3,5) TF-IDF -> L2 logistic regression.
 
     char_wb is what makes Hinglish work: 'turant', 'turnt', 'turantt' share

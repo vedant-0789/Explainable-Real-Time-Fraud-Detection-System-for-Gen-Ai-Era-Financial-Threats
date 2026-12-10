@@ -1,0 +1,25 @@
+[*] conversation text pools (held out from detector training): 1,018 coercive / 15,626 benign
+[+] simulated in 24.5s
+    seed: 0
+    n_customers: 10000
+    n_payments: 392526
+    n_scam_payments: 996
+    scam_payment_rate: 0.002537
+    n_conversations: 1525312
+    n_true_scam_contacts: 4460
+    n_contacted_customers: 4460
+    n_complied: 996
+    contacted_did_not_pay: 3464
+    scam_contacts_unobserved: 1589
+[+] features in 15.6s -> (392526, 46)
+[+] leakage check passed
+
+[C1] amount overlap: scam median Rs4,308 vs legit-large median Rs7,628
+     amount ALONE ROC-AUC = 0.6744 (near 0.5 would be ideal; the old generator scored ~1.0)
+
+[*] temporal split: train 235,515 (612 scams) val 78,505 (197) test 78,506 (187)
+
+[TRIPWIRE] payment-only PR-AUC on test = 0.3135  (base rate 0.0024)
+[TRIPWIRE] threshold 0.75 -> OK
+
+[saved] C:\Realtime explainable Fraud detection for gen-AI\Explainable-Real-Time-Fraud-Detection-System-for-Gen-Ai-Era-Financial-Threats\data\processed/features_seed0.parquet, C:\Realtime explainable Fraud detection for gen-AI\Explainable-Real-Time-Fraud-Detection-System-for-Gen-Ai-Era-Financial-Threats\results\simulator.json

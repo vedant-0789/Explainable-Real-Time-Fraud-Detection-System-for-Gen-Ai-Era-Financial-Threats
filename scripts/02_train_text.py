@@ -32,7 +32,8 @@ from aegisx.text_model import (  # noqa: E402
 
 RESULTS = ROOT / "results"
 MODELS = ROOT / "models"
-EXPORT_TOP_K = 25_000  # keeps the browser payload near 1 MB
+EXPORT_TOP_K = None  # NO PRUNING: the trained vocabulary already fits. See
+                     # build_pipeline() for why pruning was rejected.
 
 # Weight on the 201 authored benign-topical negatives. 201 rows cannot outvote
 # 58,000, so they are upweighted. Chosen from the sweep recorded in

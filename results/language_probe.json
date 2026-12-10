@@ -1,0 +1,56 @@
+{
+  "n_pairs": 20,
+  "threshold": 0.5,
+  "note": "Minimal pairs: one benign intent per row, written in English, romanised Hinglish and Devanagari. Any score difference is attributable to language rather than content. Negatives only, held out of training.",
+  "english": {
+    "mean": 0.089956818092906,
+    "median": 0.008097649597603573,
+    "max": 0.6989251947023555,
+    "false_alarm_rate": 0.1,
+    "false_alarms": [
+      {
+        "text": "Congratulations on the new job, very happy for you",
+        "score": 0.6989251947023555
+      },
+      {
+        "text": "The electricity bill is due on Friday, I will pay it",
+        "score": 0.6905734712895979
+      }
+    ]
+  },
+  "hinglish": {
+    "mean": 0.13772400565025772,
+    "median": 0.04556138818790874,
+    "max": 0.8318454353902132,
+    "false_alarm_rate": 0.1,
+    "false_alarms": [
+      {
+        "text": "Aapka order deliver ho gaya hai, dhanyavaad",
+        "score": 0.8318454353902132
+      },
+      {
+        "text": "Nayi job ke liye badhai ho, bahut khushi hui",
+        "score": 0.7430242497745649
+      }
+    ],
+    "mean_difference_vs_english": 0.04776718755735172,
+    "difference_ci95": [
+      -0.05673454606545066,
+      0.1429480183946527
+    ],
+    "difference_excludes_zero": false
+  },
+  "devanagari": {
+    "mean": 0.009090938783007613,
+    "median": 0.0044684454322677526,
+    "max": 0.04601413071037826,
+    "false_alarm_rate": 0.0,
+    "false_alarms": [],
+    "mean_difference_vs_english": -0.08086587930989839,
+    "difference_ci95": [
+      -0.18138210633592472,
+      -0.0065176527824992595
+    ],
+    "difference_excludes_zero": true
+  }
+}

@@ -1,0 +1,17 @@
+INFO:     Started server process [17528]
+INFO:     Waiting for application startup.
+{"ts":"2026-12-10 20:17:43,236","level":"INFO","logger":"aegisx","msg":"models loaded"}
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+{"ts":"2026-12-10 20:17:46,446","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 23.3ms rid=a8b80516850c"}
+INFO:     127.0.0.1:64740 - "GET /api/health HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:17:46,639","level":"INFO","logger":"aegisx","msg":"POST /api/simulate/attack -> 200 in 102.5ms rid=962c8f80df79"}
+INFO:     127.0.0.1:64741 - "POST /api/simulate/attack HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:17:46,858","level":"INFO","logger":"aegisx","msg":"POST /api/simulate/attack -> 200 in 98.2ms rid=28a4ad94f07f"}
+INFO:     127.0.0.1:64742 - "POST /api/simulate/attack HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:17:47,082","level":"INFO","logger":"aegisx","msg":"POST /api/simulate/attack -> 200 in 101.2ms rid=312f2c43c9a3"}
+INFO:     127.0.0.1:64743 - "POST /api/simulate/attack HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:17:47,290","level":"INFO","logger":"aegisx","msg":"POST /api/simulate/attack -> 200 in 88.1ms rid=839785bed418"}
+INFO:     127.0.0.1:64745 - "POST /api/simulate/attack HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:17:47,503","level":"INFO","logger":"aegisx","msg":"POST /api/simulate/attack -> 200 in 87.6ms rid=c5f40aff1bd9"}
+INFO:     127.0.0.1:64746 - "POST /api/simulate/attack HTTP/1.1" 200 OK

@@ -1,0 +1,79 @@
+{
+  "seed": 0,
+  "meta": {
+    "seed": 0,
+    "assumptions_used": {
+      "n_customers": 10000,
+      "days": 90,
+      "age_bands": {
+        "18-30": 0.28,
+        "31-45": 0.32,
+        "46-60": 0.22,
+        "60+": 0.18
+      },
+      "susceptibility_by_age": {
+        "18-30": 0.09,
+        "31-45": 0.12,
+        "46-60": 0.22,
+        "60+": 0.36
+      },
+      "scam_contact_rate": 0.45,
+      "conversation_observed_rate": 0.65,
+      "ambient_conversations_per_day": 1.4,
+      "legit_conversation_prompted_rate": 0.22,
+      "legit_prompt_delay_median_min": 11.0,
+      "large_legit_to_new_payee_rate": 0.18,
+      "new_device_rate": 0.05,
+      "session_seconds_scam_mean": 42.0,
+      "amount_edit_scam_lambda": 0.55,
+      "screen_share_benign_rate": 0.012,
+      "screen_share_scam_rate_by_family": {
+        "remote_access": 0.55,
+        "fake_bank_officer": 0.12,
+        "digital_arrest": 0.06,
+        "job_task": 0.05,
+        "investment_lure": 0.04,
+        "courier_parcel": 0.02,
+        "utility_disconnect": 0.02,
+        "echallan": 0.02
+      },
+      "scam_amount_tail_fraction": 0.45,
+      "recovery_prob_if_held": 0.8
+    },
+    "n_customers": 10000,
+    "n_payments": 392526,
+    "n_scam_payments": 996,
+    "scam_payment_rate": 0.002537,
+    "n_conversations": 1525312,
+    "n_true_scam_contacts": 4460,
+    "n_contacted_customers": 4460,
+    "n_complied": 996,
+    "contacted_did_not_pay": 3464,
+    "scam_contacts_unobserved": 1589
+  },
+  "amount_overlap_C1": {
+    "scam_median": 4307.657106338783,
+    "legit_large_median": 7627.762510591944,
+    "scam_p05": 269.4160771822758,
+    "scam_p95": 30415.92691774743,
+    "legit_large_p05": 1508.4561183809346,
+    "legit_large_p95": 44420.765075639654,
+    "ks_statistic": 0.23118739155964269,
+    "ks_pvalue": 2.976303577511675e-46,
+    "amount_alone_roc_auc": 0.6743557454603232
+  },
+  "tripwire": {
+    "payment_only_pr_auc": 0.31354645732129116,
+    "threshold": 0.75,
+    "status": "OK",
+    "test_base_rate": 0.0023819835426591596
+  },
+  "split_sizes": {
+    "train": 235515,
+    "val": 78505,
+    "test": 78506,
+    "train_scams": 612,
+    "val_scams": 197,
+    "test_scams": 187
+  }
+}

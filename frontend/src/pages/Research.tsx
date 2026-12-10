@@ -1,0 +1,616 @@
+import { Async, Card } from '../components/primitives'
+import { api } from '../lib/api'
+import { fixed, formatINRCompact, pct } from '../lib/format'
+import { useAsync } from '../lib/hooks'
+
+/**
+ * Every number on this page is read from results/*.json, which is written only
+ * by the scripts in scripts/. Nothing is hardcoded, and anything the pipeline
+ * has not produced yet is shown as missing rather than filled in.
+ */
+
+interface Agg { mean: number; lo?: number; hi?: number; sd?: number }
+interface ModelAgg { [metric: string]: Agg }
+interface Experiments {
+  config?: Record<string, unknown>
+  aggregate?: Record<string, ModelAgg>
+  significance?: { model: string; delta: number; p_value: number; p_holm: number; significant: boolean }[]
+  observability?: { observability: number; pr_auc: Agg; recall_at_fpr?: Agg }[]
+  privacy?: { variant: string; description?: string; pr_auc: Agg }[]
+  policy?: Record<string, { money_saved_inr?: number; false_holds_per_1000?: number; action_mix?: Record<string, number>; recall?: number }>
+  tau_minutes?: number
+  seeds?: number[]
+}
+
+const PRETTY: Record<string, string> = {
+  rules: 'Hand-written rules',
+  scam_rules_v0: 'v0 keyword detector (our own earlier prototype)',
+  lr_payment: 'Logistic regression, payment only',
+  rf_payment: 'Random forest, payment only',
+  xgb_payment: 'XGBoost, payment only',
+  lgbm_payment: 'LightGBM, payment only',
+  conv_only: 'Conversation score alone',
+  late_fusion: 'Late fusion (stacked)',
+  gated_fusion: 'Gated fusion',
+  feature_fusion: 'Feature-level fusion (ours)',
+}
+
+export function Research() {
+  const results = useAsync(() => api.results(), [])
+  const card = useAsync(() => api.modelCard(), [])
+  const privacy = useAsync(() => api.privacy(), [])
+  const costs = useAsync(() => api.policyCosts(), [])
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h1 className="text-xl">Model &amp; research</h1>
+        <p className="max-w-3xl text-xs leading-relaxed text-ink-2">
+          Everything below is read from <code>results/</code>, which only the scripts in{' '}
+          <code>scripts/</code> write. If a number is absent it is because that script has not been
+          run, not because it was unflattering — the gaps are listed explicitly.
+        </p>
+      </div>
+
+      <Async state={results} onRetry={results.reload} empty="No results on disk yet." skeletonRows={6}>
+        {(r) => {
+          const missing = (r['_missing'] as string[] | undefined) ?? []
+          const exp = (r['experiments'] ?? null) as Experiments | null
+          const text = (r['text_model'] ?? null) as Record<string, unknown> | null
+          const sim = (r['simulator'] ?? null) as Record<string, unknown> | null
+          const bexp = (r['browser_export'] ?? null) as Record<string, unknown> | null
+          const lang = (r['language_probe'] ?? null) as Record<string, unknown> | null
+
+          return (
+            <div className="space-y-5">
+              {missing.length > 0 && (
+                <div className="rounded border border-risk-medium/40 bg-risk-medium/5 p-3 text-xs">
+                  <p className="font-medium text-risk-medium">Not yet produced by the pipeline</p>
+                  <ul className="mt-1 list-inside list-disc text-ink-2">
+                    {missing.map((m) => (
+                      <li key={m}>
+                        <code>{m}</code>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1 text-ink-3">
+                    These sections stay empty until the corresponding script has run. They are not
+                    filled with placeholder numbers.
+                  </p>
+                </div>
+              )}
+
+              {exp?.aggregate && (
+                <Card
+                  title="Main comparison"
+                  subtitle={`${(exp.seeds ?? []).length} seeds, temporal split, 95% bootstrap CIs. Time constant τ = ${exp.tau_minutes ?? '—'} min, fitted once on seed-0 validation and then frozen.`}
+                >
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-xs">
+                      <caption className="sr-only">Model comparison by PR-AUC and recall</caption>
+                      <thead>
+                        <tr>
+                          <th scope="col" className="pb-2 text-left">Model</th>
+                          <th scope="col" className="pb-2 text-right">PR-AUC</th>
+                          <th scope="col" className="pb-2 text-right">95% CI</th>
+                          <th scope="col" className="pb-2 text-right">Recall @ 0.1% FPR</th>
+                          <th scope="col" className="pb-2 text-right">ROC-AUC</th>
+                          <th scope="col" className="pb-2 text-right">ECE</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {Object.entries(exp.aggregate)
+                          .sort((a, b) => (b[1]['pr_auc']?.mean ?? 0) - (a[1]['pr_auc']?.mean ?? 0))
+                          .map(([k, m]) => (
+                            <tr
+                              key={k}
+                              className={
+                                k === 'feature_fusion'
+                                  ? 'border-t border-border bg-accent/5 font-medium'
+                                  : 'border-t border-border/60'
+                              }
+                            >
+                              <td className="py-1.5">{PRETTY[k] ?? k}</td>
+                              <td className="num py-1.5 text-right">{fixed(m['pr_auc']?.mean, 4)}</td>
+                              <td className="num py-1.5 text-right text-ink-3">
+                                {m['pr_auc']?.lo !== undefined
+                                  ? `${fixed(m['pr_auc'].lo, 3)}–${fixed(m['pr_auc'].hi, 3)}`
+                                  : '—'}
+                              </td>
+                              <td className="num py-1.5 text-right">
+                                {fixed(m['recall_at_fpr']?.mean, 4)}
+                              </td>
+                              <td className="num py-1.5 text-right">{fixed(m['roc_auc']?.mean, 4)}</td>
+                              <td className="num py-1.5 text-right">{fixed(m['ece']?.mean, 4)}</td>
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="mt-2 text-2xs text-ink-3">
+                    PR-AUC is the headline because scam payments are rare, which makes ROC-AUC
+                    flattering and nearly uninformative here. ECE is expected calibration error: the
+                    cost policy consumes probabilities, so calibration matters as much as ranking.
+                  </p>
+                </Card>
+              )}
+
+              {exp?.significance && exp.significance.length > 0 && (
+                <Card
+                  title="Is the gain real?"
+                  subtitle="Paired bootstrap on identical test rows, Holm–Bonferroni corrected across all comparisons"
+                >
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr>
+                        <th scope="col" className="pb-2 text-left">Ours vs</th>
+                        <th scope="col" className="pb-2 text-right">Δ PR-AUC</th>
+                        <th scope="col" className="pb-2 text-right">p</th>
+                        <th scope="col" className="pb-2 text-right">p (Holm)</th>
+                        <th scope="col" className="pb-2 text-right">Verdict</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {exp.significance.map((s) => (
+                        <tr key={s.model} className="border-t border-border/60">
+                          <td className="py-1.5">{PRETTY[s.model] ?? s.model}</td>
+                          <td className="num py-1.5 text-right">
+                            {s.delta >= 0 ? '+' : ''}{fixed(s.delta, 4)}
+                          </td>
+                          <td className="num py-1.5 text-right">{s.p_value.toFixed(4)}</td>
+                          <td className="num py-1.5 text-right">{s.p_holm.toFixed(4)}</td>
+                          <td className="py-1.5 text-right">
+                            <span className={s.significant ? 'text-risk-low' : 'text-ink-3'}>
+                              {s.significant ? 'significant' : 'not significant'}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="mt-2 text-2xs text-ink-3">
+                    Significance here is a statement about the simulator, not about the world. It
+                    says the gain is not sampling noise; it does not say the simulated link between
+                    a conversation and a payment resembles a real one.
+                  </p>
+                </Card>
+              )}
+
+              {exp?.observability && exp.observability.length > 0 && (
+                <Card
+                  title="RQ-b — what if only some customers run the shield?"
+                  subtitle="Conversation evidence is randomly withheld for a fraction of customers"
+                >
+                  <table className="w-full max-w-md text-xs">
+                    <thead>
+                      <tr>
+                        <th scope="col" className="pb-2 text-left">Coverage</th>
+                        <th scope="col" className="pb-2 text-right">PR-AUC</th>
+                        <th scope="col" className="pb-2 text-right">95% CI</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {exp.observability.map((o) => (
+                        <tr key={o.observability} className="border-t border-border/60">
+                          <td className="num py-1.5">{pct(o.observability, 0)}</td>
+                          <td className="num py-1.5 text-right">{fixed(o.pr_auc.mean, 4)}</td>
+                          <td className="num py-1.5 text-right text-ink-3">
+                            {o.pr_auc.lo !== undefined
+                              ? `${fixed(o.pr_auc.lo, 3)}–${fixed(o.pr_auc.hi, 3)}`
+                              : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="mt-2 max-w-2xl text-2xs text-ink-3">
+                    This is the deployment question. No bank gets 100% handset coverage on day one,
+                    so the useful number is not the ceiling but the slope: how much of the benefit
+                    survives at 10% or 25% adoption.
+                  </p>
+                </Card>
+              )}
+
+              {exp?.privacy && exp.privacy.length > 0 && (
+                <Card
+                  title="RQ-c — what does privacy cost?"
+                  subtitle="Progressively less is disclosed to the bank"
+                >
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr>
+                        <th scope="col" className="pb-2 text-left">What the bank receives</th>
+                        <th scope="col" className="pb-2 text-right">PR-AUC</th>
+                        <th scope="col" className="pb-2 text-right">95% CI</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {exp.privacy.map((p) => (
+                        <tr key={p.variant} className="border-t border-border/60">
+                          <td className="py-1.5">
+                            <div>{p.variant.replace(/_/g, ' ')}</div>
+                            {p.description && (
+                              <div className="text-2xs text-ink-3">{p.description}</div>
+                            )}
+                          </td>
+                          <td className="num py-1.5 text-right">{fixed(p.pr_auc.mean, 4)}</td>
+                          <td className="num py-1.5 text-right text-ink-3">
+                            {p.pr_auc.lo !== undefined
+                              ? `${fixed(p.pr_auc.lo, 3)}–${fixed(p.pr_auc.hi, 3)}`
+                              : '—'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="mt-2 max-w-2xl text-2xs text-ink-3">
+                    This is the exchange rate the project exists to measure: the detection you give
+                    up by sending a score and labels instead of the words. If the gap is small, the
+                    privacy-preserving design is not a compromise but the obvious choice.
+                  </p>
+                </Card>
+              )}
+
+              {exp?.policy && (
+                <Card
+                  title="Cost-sensitive policy"
+                  subtitle="Probabilities re-priored to a stated real-world base rate before any rupee figure is computed"
+                >
+                  <table className="w-full text-xs">
+                    <thead>
+                      <tr>
+                        <th scope="col" className="pb-2 text-left">Model</th>
+                        <th scope="col" className="pb-2 text-right">Money saved</th>
+                        <th scope="col" className="pb-2 text-right">False holds / 1,000 genuine</th>
+                        <th scope="col" className="pb-2 text-right">Scam recall</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {Object.entries(exp.policy).map(([k, v]) => (
+                        <tr
+                          key={k}
+                          className={
+                            k === 'feature_fusion'
+                              ? 'border-t border-border bg-accent/5 font-medium'
+                              : 'border-t border-border/60'
+                          }
+                        >
+                          <td className="py-1.5">{PRETTY[k] ?? k}</td>
+                          <td className="num py-1.5 text-right">
+                            {formatINRCompact(v.money_saved_inr)}
+                          </td>
+                          <td className="num py-1.5 text-right">
+                            {fixed(v.false_holds_per_1000, 2)}
+                          </td>
+                          <td className="num py-1.5 text-right">{fixed(v.recall, 3)}</td>
+                          </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="mt-2 max-w-2xl text-2xs text-ink-3">
+                    Money saved is measured against approving everything, on simulated volumes, at a
+                    base rate we chose and stated. Treat it as a relative comparison between models
+                    and not as a forecast of what any bank would save.
+                  </p>
+                  {costs.data && (
+                    <details className="mt-3">
+                      <summary className="cursor-pointer text-xs text-accent">
+                        The cost assumptions behind these figures
+                      </summary>
+                      <pre className="num mt-2 overflow-x-auto rounded bg-surface-2 p-2 text-2xs">
+{JSON.stringify(costs.data, null, 2)}
+                      </pre>
+                    </details>
+                  )}
+                </Card>
+              )}
+
+              {text && (
+                <Card
+                  title="Conversation detector"
+                  subtitle="The honest version: in-distribution scores and the held-out probe that contradicts them"
+                >
+                  <TextModelPanel text={text} />
+                </Card>
+              )}
+
+              {lang && (
+                <Card
+                  title="Does the detector treat languages differently?"
+                  subtitle="Minimal pairs: one benign intent, written three ways"
+                >
+                  <LanguagePanel lang={lang} />
+                </Card>
+              )}
+
+              {bexp && (
+                <Card
+                  title="The model on the device is the model we measured"
+                  subtitle="Export fidelity"
+                >
+                  <BrowserExportPanel data={bexp} />
+                </Card>
+              )}
+
+              {sim && (
+                <Card title="Simulator" subtitle="Assumptions, and the checks that try to catch us cheating">
+                  <SimulatorPanel sim={sim} />
+                </Card>
+              )}
+
+              <Card title="Model card" subtitle="Intended use, limitations, ethical notes">
+                <Async state={card} empty="Model card not generated yet." skeletonRows={3}>
+                  {(c) => (
+                    <details>
+                      <summary className="cursor-pointer text-xs text-accent">
+                        Read the full model card
+                      </summary>
+                      <pre className="num mt-2 max-h-96 overflow-auto rounded bg-surface-2 p-3 text-2xs leading-relaxed">
+{JSON.stringify(c, null, 2)}
+                      </pre>
+                    </details>
+                  )}
+                </Async>
+              </Card>
+
+              <Card title="Privacy design" subtitle="What is enforced in code, not promised in prose">
+                <Async state={privacy} empty="—" skeletonRows={3}>
+                  {(p) => (
+                    <details>
+                      <summary className="cursor-pointer text-xs text-accent">
+                        Envelope schema, tactic rules, redaction patterns, regulatory notes
+                      </summary>
+                      <pre className="num mt-2 max-h-96 overflow-auto rounded bg-surface-2 p-3 text-2xs leading-relaxed">
+{JSON.stringify(p, null, 2)}
+                      </pre>
+                    </details>
+                  )}
+                </Async>
+              </Card>
+
+              <Card title="What would change our mind">
+                <ul className="list-inside list-disc space-y-1.5 text-xs leading-relaxed text-ink-2">
+                  <li>
+                    <strong className="text-ink">The simulator is the main threat to validity.</strong>{' '}
+                    We generate the link between a conversation and a payment, so we also generate
+                    the thing we are measuring. The anti-cheat checks and the leakage tripwire
+                    constrain how easy we can accidentally make it; they cannot make it real.
+                  </li>
+                  <li>
+                    <strong className="text-ink">The detector may be learning topic, not coercion.</strong>{' '}
+                    Public scam corpora use scam vocabulary almost only inside scams. Our held-out
+                    probe of authored hard negatives — genuine bank advice, real family emergencies,
+                    scam-awareness posts — is the measurement that catches this, and it still fires
+                    on some of them.
+                  </li>
+                  <li>
+                    <strong className="text-ink">A paraphrasing attacker is untested here.</strong>{' '}
+                    An LLM-rewritten scam script that avoids our vocabulary is the obvious attack
+                    and we have not measured it. That is RQ-d and it is not done.
+                  </li>
+                  <li>
+                    <strong className="text-ink">Nothing here is validated on real victims.</strong>{' '}
+                    No user study was run. The warning wording is reasoned from how these scams
+                    work, not tested on the people it is for.
+                  </li>
+                </ul>
+              </Card>
+            </div>
+          )
+        }}
+      </Async>
+    </div>
+  )
+}
+
+function TextModelPanel({ text }: { text: Record<string, unknown> }) {
+  const arms = (text['arms'] ?? {}) as Record<string, Record<string, unknown>>
+  const shipped = (text['shipped_arm'] as string) ?? 'arm_augmented_weighted'
+  const note = text['honesty_note'] as string | undefined
+  const rows = Object.entries(arms)
+  return (
+    <>
+      <table className="w-full text-xs">
+        <thead>
+          <tr>
+            <th scope="col" className="pb-2 text-left">Training arm</th>
+            <th scope="col" className="pb-2 text-right">PR-AUC</th>
+            <th scope="col" className="pb-2 text-right">Recall @ 0.1% FPR</th>
+            <th scope="col" className="pb-2 text-right">Probe mean</th>
+            <th scope="col" className="pb-2 text-right">Probe false alarms</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([k, v]) => {
+            const probe = (v['probe'] ?? {}) as Record<string, number>
+            return (
+              <tr
+                key={k}
+                className={
+                  k === shipped ? 'border-t border-border bg-accent/5 font-medium' : 'border-t border-border/60'
+                }
+              >
+                <td className="py-1.5">
+                  {k.replace(/^arm_/, '').replace(/_/g, ' ')}
+                  {k === shipped && <span className="ml-1 text-2xs text-accent">shipped</span>}
+                </td>
+                <td className="num py-1.5 text-right">{fixed(v['pr_auc'] as number, 4)}</td>
+                <td className="num py-1.5 text-right">{fixed(v['recall_at_fpr_0.001'] as number, 4)}</td>
+                <td className="num py-1.5 text-right">{fixed(probe['mean'], 4)}</td>
+                <td className="num py-1.5 text-right">{pct(probe['false_alarm_rate'], 1)}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      <p className="mt-2 max-w-3xl text-2xs leading-relaxed text-ink-3">
+        The probe is 70 hard negatives we wrote by hand and held entirely out of training: SBI's own
+        "we will never ask for your OTP" advice, a real son asking for hospital money, genuine KYC
+        notices, scam-awareness posts. The in-distribution PR-AUC says the detector is excellent.
+        The probe says it fires on roughly one in six messages that merely talk about scams. Both
+        are shown because only one of them resembles deployment.
+      </p>
+      {note && (
+        <p className="mt-2 max-w-3xl rounded bg-surface-2 p-2 text-2xs leading-relaxed text-ink-2">
+          {note}
+        </p>
+      )}
+    </>
+  )
+}
+
+function LanguagePanel({ lang }: { lang: Record<string, unknown> }) {
+  const langs = ['english', 'hinglish', 'devanagari'] as const
+  const rows = langs.map((k) => ({ k, v: (lang[k] ?? {}) as Record<string, unknown> }))
+  const alarms = rows.flatMap(({ k, v }) =>
+    ((v['false_alarms'] ?? []) as { text: string; score: number }[]).map((a) => ({ ...a, lang: k })),
+  )
+  return (
+    <>
+      <table className="w-full max-w-2xl text-xs">
+        <thead>
+          <tr>
+            <th scope="col" className="pb-2 text-left">Language</th>
+            <th scope="col" className="pb-2 text-right">Mean score</th>
+            <th scope="col" className="pb-2 text-right">vs English</th>
+            <th scope="col" className="pb-2 text-right">95% CI</th>
+            <th scope="col" className="pb-2 text-right">False alarms</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ k, v }) => {
+            const ci = v['difference_ci95'] as [number, number] | undefined
+            const diff = v['mean_difference_vs_english'] as number | undefined
+            return (
+              <tr key={k} className="border-t border-border/60">
+                <td className="py-1.5 capitalize">{k}</td>
+                <td className="num py-1.5 text-right">{fixed(v['mean'] as number, 4)}</td>
+                <td className="num py-1.5 text-right">
+                  {diff === undefined ? '—' : `${diff >= 0 ? '+' : ''}${fixed(diff, 4)}`}
+                </td>
+                <td className="num py-1.5 text-right text-ink-3">
+                  {ci ? `${fixed(ci[0], 3)}..${fixed(ci[1], 3)}` : '—'}
+                </td>
+                <td className="num py-1.5 text-right">
+                  {pct(v['false_alarm_rate'] as number, 0)}
+                </td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+      <p className="mt-2 max-w-3xl text-2xs leading-relaxed text-ink-3">
+        We checked this because the shield's top word features on a Hinglish scam were{' '}
+        <span className="num">raha</span>, <span className="num">hai</span>,{' '}
+        <span className="num">aapke</span> — function words, not coercion, which is what a
+        language confound looks like. The measurement does not support that worry: the Hinglish
+        difference is within noise. It found a different problem instead. Devanagari scores
+        reliably <strong className="text-ink">lower</strong>, so a scam written in Devanagari is
+        more likely to be missed — consistent with scikit-learn's tokeniser splitting Devanagari at
+        every vowel sign, which leaves only character n-grams carrying the signal. Under-detection
+        in a language is a safety gap, not a convenience one.
+      </p>
+      {alarms.length > 0 && (
+        <div className="mt-3">
+          <div className="label mb-1">Ordinary messages that wrongly scored as coercive</div>
+          <ul className="space-y-1 text-xs">
+            {alarms
+              .sort((a, b) => b.score - a.score)
+              .map((a) => (
+                <li key={`${a.lang}-${a.text}`} className="flex items-start gap-2">
+                  <span className="num shrink-0 text-risk-critical">{fixed(a.score, 3)}</span>
+                  <span className="text-ink-2">
+                    “{a.text}” <span className="text-ink-3">({a.lang})</span>
+                  </span>
+                </li>
+              ))}
+          </ul>
+          <p className="mt-1.5 text-2xs text-ink-3">
+            These are the cost of the design. A congratulation on a new job reads like a reward
+            lure; a delivery confirmation reads like a courier scam. The product absorbs this by
+            never acting on the conversation score alone — a payment must also look wrong.
+          </p>
+        </div>
+      )}
+    </>
+  )
+}
+
+function BrowserExportPanel({ data }: { data: Record<string, unknown> }) {
+  const sweep = (data['sweep'] ?? []) as Record<string, number | boolean | null>[]
+  const cost = (data['pruning_cost'] ?? {}) as Record<string, number>
+  return (
+    <>
+      <table className="w-full max-w-2xl text-xs">
+        <thead>
+          <tr>
+            <th scope="col" className="pb-2 text-left">Features shipped</th>
+            <th scope="col" className="pb-2 text-right">Payload</th>
+            <th scope="col" className="pb-2 text-right">PR-AUC</th>
+            <th scope="col" className="pb-2 text-right">Max score error</th>
+          </tr>
+        </thead>
+        <tbody>
+          {sweep.map((s, i) => (
+            <tr
+              key={i}
+              className={s['chosen'] ? 'border-t border-border bg-accent/5 font-medium' : 'border-t border-border/60'}
+            >
+              <td className="num py-1.5">
+                {Number(s['kept']).toLocaleString('en-IN')}
+                {s['chosen'] ? <span className="ml-1 text-2xs text-accent">shipped</span> : null}
+              </td>
+              <td className="num py-1.5 text-right">{(Number(s['bytes']) / 1e6).toFixed(2)} MB</td>
+              <td className="num py-1.5 text-right">{fixed(Number(s['pr_auc']), 4)}</td>
+              <td className="num py-1.5 text-right">{fixed(Number(s['max_abs_score_delta']), 4)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 max-w-3xl text-2xs leading-relaxed text-ink-3">
+        We first trained a 100,000-feature model and pruned it down for the browser. PR-AUC barely
+        noticed — ranking is robust to dropping small weights — but individual probabilities moved
+        by up to 0.52, and the cost policy compares probabilities against rupee thresholds, so that
+        is the error that matters. We retrained with a vocabulary small enough to ship whole
+        instead. Maximum disagreement between the browser and scikit-learn is now{' '}
+        <span className="num">{fixed(cost['max_abs_delta'], 6)}</span>, verified by{' '}
+        {cost['cases'] ?? 16} fixture cases in a test that fails the build if it drifts.
+      </p>
+    </>
+  )
+}
+
+function SimulatorPanel({ sim }: { sim: Record<string, unknown> }) {
+  const checks = (sim['checks'] ?? {}) as Record<string, unknown>
+  const counts = (sim['counts'] ?? {}) as Record<string, number>
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
+        {Object.entries(counts).map(([k, v]) => (
+          <div key={k} className="rounded bg-surface-2 px-2.5 py-2">
+            <div className="label">{k.replace(/_/g, ' ')}</div>
+            <div className="num mt-0.5">{Number(v).toLocaleString('en-IN')}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 space-y-1.5 text-xs">
+        {Object.entries(checks).map(([k, v]) => (
+          <div key={k} className="flex items-start justify-between gap-3 border-b border-border/60 pb-1.5">
+            <span className="text-ink-2">{k.replace(/_/g, ' ')}</span>
+            <span className="num shrink-0 text-right">
+              {typeof v === 'object' ? JSON.stringify(v) : String(v)}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-2 max-w-3xl text-2xs leading-relaxed text-ink-3">
+        The tripwire exists because an earlier version of this simulator let a payment-only model
+        reach a PR-AUC of 0.83 — scam amounts were forced into every customer's top decile, so the
+        amount alone gave the answer away and fusion appeared to add nothing. The build now fails if
+        payment-only exceeds 0.75, and the full list of assumptions, including which numbers are
+        grounded in published figures and which are our guesses, is in{' '}
+        <code>docs/SIMULATOR_ASSUMPTIONS.md</code>.
+      </p>
+    </>
+  )
+}

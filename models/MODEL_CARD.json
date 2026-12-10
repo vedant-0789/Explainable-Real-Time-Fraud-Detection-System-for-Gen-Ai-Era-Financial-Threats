@@ -1,0 +1,143 @@
+{
+  "name": "AegisX fused scam-payment risk model",
+  "version": "0.1.0",
+  "git_revision": "6cb74c7",
+  "created_utc": "2026-12-10T14:39:49Z",
+  "intended_use": "RESEARCH PROTOTYPE ONLY. Scores a pre-authorisation payment for authorised-push-payment scam risk, using payment behaviour plus a privacy-preserving conversation envelope. It must not be used to authorise or block real money.",
+  "out_of_scope": [
+    "card-not-present or merchant fraud (different mechanism entirely)",
+    "any population other than the simulated one",
+    "deciding on a customer without human review"
+  ],
+  "algorithm": "XGBoost gradient boosting, 600 trees, depth 5",
+  "features": {
+    "payment": [
+      "log_amount",
+      "amount_z_vs_customer",
+      "amount_to_balance_ratio",
+      "amount_pctile_vs_customer",
+      "payee_is_new",
+      "payee_familiarity",
+      "log_payee_last_paid_hours_ago",
+      "n_distinct_payees_so_far",
+      "txn_count_1h",
+      "txn_count_24h",
+      "txn_count_7d",
+      "log_txn_sum_24h",
+      "log_txn_sum_7d",
+      "amount_vs_sum_24h",
+      "hours_since_prev_txn",
+      "hour_sin",
+      "hour_cos",
+      "hour_dev_from_typical",
+      "is_late_night",
+      "log_account_age_days",
+      "kyc_tier",
+      "is_new_device",
+      "screen_share_active",
+      "log_session_seconds",
+      "amount_edit_count",
+      "log_balance_before"
+    ],
+    "conversation": [
+      "conv_present",
+      "conv_score",
+      "conv_score_decayed",
+      "log_conv_age_minutes",
+      "conv_count_72h",
+      "conv_critical_tactic_count",
+      "tac_authority_impersonation",
+      "tac_threat_of_penalty",
+      "tac_urgency",
+      "tac_secrecy",
+      "tac_credential_request",
+      "tac_remote_access",
+      "tac_payment_redirect",
+      "tac_reward_lure"
+    ]
+  },
+  "training_data": "Simulated. No public dataset pairs scam conversations with the resulting payments. Conversation risk scores are real outputs of the trained text detector on real corpus text; the LINKAGE between conversation and payment is simulated. See docs/SIMULATOR_ASSUMPTIONS.md.",
+  "simulator_assumptions": {
+    "n_customers": 10000,
+    "days": 90,
+    "age_bands": {
+      "18-30": 0.28,
+      "31-45": 0.32,
+      "46-60": 0.22,
+      "60+": 0.18
+    },
+    "susceptibility_by_age": {
+      "18-30": 0.09,
+      "31-45": 0.12,
+      "46-60": 0.22,
+      "60+": 0.36
+    },
+    "scam_contact_rate": 0.45,
+    "conversation_observed_rate": 0.65,
+    "ambient_conversations_per_day": 1.4,
+    "legit_conversation_prompted_rate": 0.22,
+    "legit_prompt_delay_median_min": 11.0,
+    "large_legit_to_new_payee_rate": 0.18,
+    "new_device_rate": 0.05,
+    "session_seconds_scam_mean": 42.0,
+    "amount_edit_scam_lambda": 0.55,
+    "screen_share_benign_rate": 0.012,
+    "screen_share_scam_rate_by_family": {
+      "remote_access": 0.55,
+      "fake_bank_officer": 0.12,
+      "digital_arrest": 0.06,
+      "job_task": 0.05,
+      "investment_lure": 0.04,
+      "courier_parcel": 0.02,
+      "utility_disconnect": 0.02,
+      "echallan": 0.02
+    },
+    "scam_amount_tail_fraction": 0.45,
+    "recovery_prob_if_held": 0.8
+  },
+  "evaluation": {
+    "protocol": "temporal 60/20/20; trained on train+val, scored once on test",
+    "n_train": 314020,
+    "n_test": 78506,
+    "n_test_scams": 187,
+    "metrics": {
+      "pr_auc": 0.7547694247104182,
+      "roc_auc": 0.9949221792978435,
+      "ece": 0.007216071327133593,
+      "base_rate": 0.0023819835426591596,
+      "recall_at_fpr_0.0001": 0.6256684491978609,
+      "recall_at_fpr_0.001": 0.7058823529411765,
+      "recall_at_fpr_0.005": 0.8074866310160428,
+      "recall_at_fpr_0.01": 0.8449197860962567,
+      "precision_at_100": 0.97,
+      "precision_at_500": 0.302,
+      "precision_at_1000": 0.16
+    },
+    "pr_auc_bootstrap_ci95": {
+      "mean": 0.754547976174007,
+      "lo": 0.6975057217731739,
+      "hi": 0.8049809621245321,
+      "n_boot": 600
+    }
+  },
+  "latency_ms": {
+    "p50": 2.281,
+    "p95": 2.822
+  },
+  "fit_seconds": 7.86,
+  "known_limitations": [
+    "Trained on simulated linkage; absolute numbers do not transfer to a real bank.",
+    "The conversation detector is a linear n-gram model on SMS-style text, evaluated on corpora that are partly LLM-generated.",
+    "The text detector still false-alarms on ~14% of author-written hard negatives.",
+    "Tactic labels come from hand-written rules, not from learned ground truth.",
+    "Cost matrix in aegisx/policy.py is entirely assumed."
+  ],
+  "ethical_notes": [
+    "Older customers are modelled as more susceptible; the model must never use age as a feature, and it does not.",
+    "A hold on a genuine payment is a real harm. False holds per 1,000 genuine customers is reported alongside every recall figure."
+  ],
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0"
+  }
+}
