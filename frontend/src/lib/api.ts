@@ -155,6 +155,13 @@ export interface PaymentDetail extends PaymentRow {
   explanation: Explanation
   expected_costs: Record<string, number>
   conv_envelope: Record<string, unknown>
+  counterfactual: Partial<Decision['counterfactual']>
+  evidence_guard: Partial<{
+    applied: boolean
+    model_score: number
+    score_used: number
+    why: string
+  }>
   features: Record<string, number>
   case: { id: string; state: string; disposition: string; notes: string; assignee: string } | null
 }

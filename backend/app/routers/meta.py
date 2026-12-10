@@ -21,6 +21,7 @@ from aegisx.tactic_rules import rules_as_json
 
 from ..config import settings
 from ..db import get_db
+from ..schemas import iso_utc
 from ..models import AnalystFeedback, AuditEvent, Case, Conversation, Payment, User
 from ..security import current_user, require_role, verify_audit_chain
 
@@ -160,7 +161,7 @@ def audit_log(db: Session = Depends(get_db), user: User = Depends(require_role("
               limit: int = 100):
     rows = db.scalars(select(AuditEvent).order_by(AuditEvent.id.desc())
                       .limit(min(limit, 500))).all()
-    return [{"id": r.id, "at": r.created_at, "actor": r.actor, "action": r.action,
+    return [{"id": r.id, "at": iso_utc(r.created_at), "actor": r.actor, "action": r.action,
              "target": f"{r.target_type}:{r.target_id}" if r.target_type else "",
              "payload": r.payload_json, "entry_hash": r.entry_hash[:16]}
             for r in rows]

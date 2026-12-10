@@ -7,6 +7,7 @@ import {
 import { ShapWaterfall } from '../components/ShapWaterfall'
 import { TACTIC_LABELS } from '../detector/tactics'
 import { ApiError, api, getUser } from '../lib/api'
+import type { PaymentDetail } from '../lib/api'
 import { fixed, formatINR, minutesLabel, relativeTime } from '../lib/format'
 import { useAsync } from '../lib/hooks'
 
@@ -116,7 +117,7 @@ export function CaseDetail() {
 
                 <div className="space-y-4">
                   <Card title="Counterfactual" subtitle="Computed, not asserted">
-                    <CounterfactualPanel paymentId={p.id} />
+                    <CounterfactualPanel detail={p} />
                   </Card>
 
                   <Card title="What the bank was told" subtitle="The whole envelope">
@@ -347,33 +348,67 @@ function Row({ k, v }: { k: string; v: string }) {
   )
 }
 
-/** The counterfactual is stored on the payment at scoring time, so the analyst
- *  sees the same statement that was true when the decision was made, not one
- *  recomputed against a model that may since have been retrained. */
-function CounterfactualPanel({ paymentId }: { paymentId: string }) {
-  const d = useAsync(() => api.payment(paymentId), [paymentId])
-  const p = d.data
-  if (!p) return <div className="skel h-16 w-full" />
-  const ex = p.explanation
+/** Shown from what was STORED at authorisation time.
+ *
+ *  An analyst opening a case weeks later must see the counterfactual that was
+ *  true when the decision was made, not one recomputed against a model that
+ *  has since been retrained -- otherwise the explanation quietly stops
+ *  describing the decision it exists to justify.
+ */
+function CounterfactualPanel({ detail }: { detail: PaymentDetail }) {
+  const cf = detail.counterfactual
+  const guard = detail.evidence_guard
+  const ex = detail.explanation
   const conv = ex.channel_totals.conversation
+
   return (
     <div className="text-xs">
-      <p className="leading-relaxed text-ink">
-        {conv > 0.5
-          ? 'The conversation channel raised this score materially.'
-          : conv < -0.5
-            ? 'The conversation channel lowered this score.'
-            : 'The conversation channel barely moved this score — the payment features drove it.'}
-      </p>
+      {cf && cf.statement ? (
+        <>
+          <p className="leading-relaxed text-ink">{cf.statement}</p>
+          <dl className="mt-2 space-y-1">
+            <Row
+              k="with the conversation"
+              v={`${fixed(cf.p_with_conversation, 4)} → ${ACTION_LABEL[cf.action_with ?? ''] ?? cf.action_with ?? '—'}`}
+            />
+            <Row
+              k="without it"
+              v={`${fixed(cf.p_without_conversation, 4)} → ${ACTION_LABEL[cf.action_without ?? ''] ?? cf.action_without ?? '—'}`}
+            />
+          </dl>
+          {!cf.changed && (
+            <p className="mt-2 text-2xs text-ink-3">
+              The action did not change. Shown anyway: a counterfactual that only appears when it
+              flatters the model is not an explanation.
+            </p>
+          )}
+        </>
+      ) : (
+        <p className="leading-relaxed text-ink-2">
+          No counterfactual was stored for this payment. Seeded history predates the field; run a
+          scenario from the attack simulator to see one.
+        </p>
+      )}
+
+      {guard?.applied && (
+        <div className="mt-3 rounded border border-risk-medium/40 bg-risk-medium/5 p-2">
+          <div className="label mb-0.5">Evidence guard applied</div>
+          <p className="text-2xs leading-relaxed text-ink-2">
+            The model scored this <span className="num">{fixed(guard.model_score, 4)}</span>, below
+            the <span className="num">{fixed(guard.score_used, 4)}</span> it would have had with no
+            conversation at all. The conversation channel may raise risk but never lower it, so the
+            higher figure was used. {guard.why}
+          </p>
+        </div>
+      )}
+
       <dl className="mt-2 space-y-1">
         <Row k="Conversation contribution" v={`${conv >= 0 ? '+' : ''}${fixed(conv, 2)} log-odds`} />
-        <Row k="Payment contribution" v={`${ex.channel_totals.payment >= 0 ? '+' : ''}${fixed(ex.channel_totals.payment, 2)}`} />
+        <Row
+          k="Payment contribution"
+          v={`${ex.channel_totals.payment >= 0 ? '+' : ''}${fixed(ex.channel_totals.payment, 2)}`}
+        />
       </dl>
-      <p className="mt-2 text-2xs text-ink-3">
-        The decision-time counterfactual ("without that call this would have been approved") is
-        computed by re-scoring the payment with the conversation channel zeroed and re-running the
-        policy. It is returned with the authorisation response and shown in the simulator.
-      </p>
     </div>
   )
 }

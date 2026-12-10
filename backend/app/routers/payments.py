@@ -13,6 +13,7 @@ from ..db import get_db
 from ..models import AnalystFeedback, Case, Customer, Payment, User
 from ..schemas import (
     CaseAction, Decision, FeedbackIn, PaymentDetail, PaymentOut, PaymentRequest,
+    iso_utc,
 )
 from ..scoring import score_payment
 from ..security import audit, client_key, current_user, rate_limit, require_role
@@ -60,6 +61,8 @@ def authorise(req: PaymentRequest, request: Request, db: Session = Depends(get_d
         features_json=res["features"], explanation_json=res["explanation"],
         expected_costs_json=res["expected_costs"],
         conv_envelope_json=res["conversation_envelope"],
+        counterfactual_json=res["counterfactual"],
+        evidence_guard_json=res["evidence_guard"],
     )
     db.add(pay)
 
@@ -118,6 +121,8 @@ def payment_detail(payment_id: str, db: Session = Depends(get_db),
         **PaymentOut.model_validate(p, from_attributes=True).model_dump(),
         explanation=p.explanation_json or {}, expected_costs=p.expected_costs_json or {},
         conv_envelope=p.conv_envelope_json or {}, features=p.features_json or {},
+        counterfactual=p.counterfactual_json or {},
+        evidence_guard=p.evidence_guard_json or {},
         case=None if not c else {"id": c.id, "state": c.state,
                                  "disposition": c.disposition, "notes": c.notes,
                                  "assignee": c.assignee},
@@ -210,7 +215,7 @@ def list_cases(db: Session = Depends(get_db),
         "case_id": c.id, "state": c.state, "disposition": c.disposition,
         "assignee": c.assignee, "payment_id": p.id, "customer_id": p.customer_id,
         "amount": p.amount, "risk_score": p.risk_score, "risk_band": p.risk_band,
-        "action": p.action, "status": p.status, "created_at": p.created_at,
+        "action": p.action, "status": p.status, "created_at": iso_utc(p.created_at),
         "tactics": (p.conv_envelope_json or {}).get("tactics", []),
         "scenario": p.scenario,
     } for c, p in rows]

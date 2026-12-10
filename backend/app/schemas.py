@@ -3,7 +3,7 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any, Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_serializer
 
 
 class Token(BaseModel):
@@ -59,7 +59,22 @@ class Decision(BaseModel):
     customer_warning: dict[str, Any] | None = None
 
 
-class PaymentOut(BaseModel):
+class UtcModel(BaseModel):
+    """Base for any response carrying a timestamp.
+
+    See iso_utc(): SQLite returns naive datetimes, and a naive ISO string is
+    read by the browser as LOCAL time. Doing this on a shared base means a new
+    response model cannot forget it.
+    """
+
+    @field_serializer("*", when_used="json")
+    def _tz(self, v, _info):
+        if isinstance(v, dt.datetime) and v.tzinfo is None:
+            return v.replace(tzinfo=dt.timezone.utc)
+        return v
+
+
+class PaymentOut(UtcModel):
     id: str
     customer_id: str
     created_at: dt.datetime
@@ -78,6 +93,8 @@ class PaymentDetail(PaymentOut):
     explanation: dict[str, Any]
     expected_costs: dict[str, Any]
     conv_envelope: dict[str, Any]
+    counterfactual: dict[str, Any] = {}
+    evidence_guard: dict[str, Any] = {}
     features: dict[str, Any]
     case: dict[str, Any] | None = None
 
@@ -102,3 +119,22 @@ class AttackIn(BaseModel):
     scenario: Literal["digital_arrest", "fake_bank_officer", "voice_clone_family",
                       "investment_lure", "benign_control"] = "digital_arrest"
     customer_id: str | None = None
+
+
+def iso_utc(value: dt.datetime | None) -> str | None:
+    """Serialise a timestamp so the browser cannot misread it.
+
+    SQLite does not store timezone information, so datetimes come back from the
+    database NAIVE even though every one of them is UTC. Serialised without a
+    suffix they become "2026-12-10T14:58:36", and `new Date(...)` in the browser
+    reads that as LOCAL time -- which in IST put every payment 5h30m in the
+    past, so a live stream of payments made seconds ago displayed "6h ago".
+
+    Values are UTC by construction (`_now` in models.py), so the fix is to say
+    so explicitly at the boundary rather than to convert anything.
+    """
+    if value is None:
+        return None
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=dt.timezone.utc)
+    return value.astimezone(dt.timezone.utc).isoformat()

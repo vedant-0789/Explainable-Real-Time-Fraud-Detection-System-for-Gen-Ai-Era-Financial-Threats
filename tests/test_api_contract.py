@@ -218,3 +218,47 @@ def test_audit_chain_detects_tampering(client, admin):
         assert client.get("/api/audit/verify", headers=admin).json()["valid"] is True
     finally:
         db.close()
+
+
+# --------------------------------------------------------------- timestamps
+
+def test_every_timestamp_carries_a_timezone(client, analyst):
+    """A naive ISO string is read by the browser as LOCAL time.
+
+    SQLite drops tzinfo, so timestamps came back as "2026-12-10T14:58:36".
+    `new Date(...)` treats that as local, which in IST put every payment 5h30m
+    in the past: a live stream of payments made seconds ago displayed "6h ago".
+    The values were right and only the serialisation was wrong, which is
+    exactly the kind of bug that survives code review.
+    """
+    import datetime as dt
+
+    def aware(value: str) -> bool:
+        return dt.datetime.fromisoformat(value).tzinfo is not None
+
+    attack = client.post("/api/simulate/attack",
+                         json={"scenario": "investment_lure"}).json()
+    assert aware(attack["conversation"]["ended_at"])
+    for turn in attack["conversation"]["timeline"]:
+        assert aware(turn["at"]), turn
+
+    rows = client.get("/api/payments?limit=3", headers=analyst).json()
+    for row in rows:
+        assert aware(row["created_at"]), row
+
+    convs = client.get("/api/conversations", headers=analyst).json()
+    for c in convs:
+        assert aware(c["ended_at"]), c
+
+
+def test_a_fresh_payment_reads_as_recent(client, analyst):
+    """The end-to-end version of the above: no clock arithmetic, just 'is it now'."""
+    import datetime as dt
+
+    client.post("/api/simulate/attack", json={"scenario": "digital_arrest"})
+    row = client.get("/api/payments?limit=1", headers=analyst).json()[0]
+    created = dt.datetime.fromisoformat(row["created_at"])
+    age = (dt.datetime.now(dt.timezone.utc) - created).total_seconds()
+    assert -60 < age < 300, (
+        f"a payment just created reads as {age / 3600:.1f}h old; timezone handling is wrong"
+    )

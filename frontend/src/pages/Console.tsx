@@ -161,7 +161,10 @@ export function Console() {
                       <td className="num py-1.5 text-right">{formatINR(p.amount)}</td>
                       <td className="py-1.5">
                         <span className="num text-ink-2">{p.payee_id}</span>
-                        {p.payee_label && <span className="ml-1 text-ink-3">{p.payee_label}</span>}
+                        {/* An empty label means we have never seen this payee
+                            before, which is informative. Rendering it as
+                            "Unknown payee" read like a data error instead. */}
+                        <span className="ml-1 text-ink-3">{p.payee_label || 'New payee'}</span>
                       </td>
                       <td className="py-1.5">
                         <div className="flex items-center gap-2">

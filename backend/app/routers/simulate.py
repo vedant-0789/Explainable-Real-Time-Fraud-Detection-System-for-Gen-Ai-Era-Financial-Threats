@@ -25,7 +25,7 @@ from aegisx.tactic_rules import tag
 from ..config import settings
 from ..db import get_db
 from ..models import Case, Conversation, Customer, Payment, User
-from ..schemas import AttackIn
+from ..schemas import AttackIn, iso_utc
 from ..scoring import load_text_detector, score_payment
 from ..security import audit, client_key, rate_limit, require_role
 
@@ -215,7 +215,7 @@ def run_attack(body: AttackIn, request: Request, db: Session = Depends(get_db)):
         timeline.append({
             "index": i, "speaker": speaker, "text": text,
             "cumulative_score": round(score, 4), "tactics": tactics,
-            "at": (now - dt.timedelta(seconds=sc["duration_seconds"] - i * 30)).isoformat(),
+            "at": iso_utc(now - dt.timedelta(seconds=sc["duration_seconds"] - i * 30)),
         })
 
     final_score = timeline[-1]["cumulative_score"]
@@ -246,12 +246,14 @@ def run_attack(body: AttackIn, request: Request, db: Session = Depends(get_db)):
     pid = f"PAY-{uuid.uuid4().hex[:12].upper()}"
     status_ = STATUS_FOR_ACTION[res["action"]]
     pay = Payment(id=pid, customer_id=cust.id, amount=amount, payee_id=payee,
-                  payee_label="Unknown payee", channel="upi",
+                  payee_label="", channel="upi",  # empty means never seen before
                   risk_score=res["risk_score"], risk_band=res["risk_band"],
                   action=res["action"], status=status_,
                   features_json=res["features"], explanation_json=res["explanation"],
                   expected_costs_json=res["expected_costs"],
                   conv_envelope_json=res["conversation_envelope"],
+                  counterfactual_json=res["counterfactual"],
+                  evidence_guard_json=res["evidence_guard"],
                   is_simulated=True, scenario=body.scenario)
     db.add(pay)
     if res["action"] != "approve":
@@ -268,7 +270,7 @@ def run_attack(body: AttackIn, request: Request, db: Session = Depends(get_db)):
                      "age_band": cust.age_band, "lang": cust.preferred_lang},
         "conversation": {"id": conv.id, "score": final_score,
                          "tactics": final_tactics, "timeline": timeline,
-                         "ended_at": ended.isoformat(),
+                         "ended_at": iso_utc(ended),
                          "transcript_left_device": False},
         "payment": {"id": pid, "amount": amount, "payee_id": payee,
                     "status": status_},

@@ -74,6 +74,13 @@ class Payment(Base):
     explanation_json: Mapped[dict] = mapped_column(JSON, default=dict)
     expected_costs_json: Mapped[dict] = mapped_column(JSON, default=dict)
     conv_envelope_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    # Stored at authorisation time, deliberately. An analyst opening a case
+    # weeks later must see the counterfactual that was true WHEN THE DECISION
+    # WAS MADE, not one recomputed against a model that has since been
+    # retrained -- otherwise the explanation quietly stops describing the
+    # decision it is meant to justify.
+    counterfactual_json: Mapped[dict] = mapped_column(JSON, default=dict)
+    evidence_guard_json: Mapped[dict] = mapped_column(JSON, default=dict)
     is_simulated: Mapped[bool] = mapped_column(Boolean, default=False)
     scenario: Mapped[str] = mapped_column(String(48), default="")
 

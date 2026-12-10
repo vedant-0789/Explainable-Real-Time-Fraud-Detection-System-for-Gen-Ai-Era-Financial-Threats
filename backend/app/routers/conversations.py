@@ -18,7 +18,7 @@ from aegisx.tactics import TACTICS
 from ..config import settings
 from ..db import get_db
 from ..models import Conversation, Customer, User
-from ..schemas import ConversationEnvelope, TranscriptIn
+from ..schemas import ConversationEnvelope, TranscriptIn, iso_utc
 from ..scoring import analyse_transcript_server_side
 from ..security import (
     audit, client_key, current_user, rate_limit, redact, require_role,
@@ -65,7 +65,7 @@ def list_conversations(db: Session = Depends(get_db),
         q = q.where(Conversation.customer_id == customer_id)
     rows = db.scalars(q.limit(min(limit, 200))).all()
     return [{
-        "id": c.id, "customer_id": c.customer_id, "ended_at": c.ended_at,
+        "id": c.id, "customer_id": c.customer_id, "ended_at": iso_utc(c.ended_at),
         "channel": c.channel, "score": c.score, "tactics": c.tactics_json or [],
         "duration_seconds": c.duration_seconds, "is_simulated": c.is_simulated,
         # Shown only for simulated demo conversations, and redacted even then.
