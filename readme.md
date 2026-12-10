@@ -1,159 +1,197 @@
-# Explainable Real-Time Fraud Detection System for GenAI-Era Financial Threats
+# AegisX
 
-An explainable, real-time fraud detection platform that goes beyond a bare risk score — every flagged transaction comes with a human-readable reason. The system also includes a scam/impersonation call detection module to address a growing class of GenAI-era fraud (deepfake voice calls, AI-generated phishing scripts) that traditional transaction-only models miss.
+**Privacy-preserving cross-channel scam interception.** A research prototype that
+asks what a scam phone call is worth to a payment-authorisation decision, and
+what the cheapest privacy-respecting way is to tell the bank about it.
 
-> Major Project — B.Tech CSE (AI & ML), VIT Pune
-
----
-
-## Why This Project
-
-Most fraud detection systems output a black-box probability score with no explanation, making decisions hard to audit or justify to regulators and customers. Meanwhile, fraud is increasingly shifting toward generative-AI-powered social engineering — impersonation calls, AI-written phishing — that classic transaction-pattern classifiers were never built to catch.
-
-This project addresses both gaps in a single unified system:
-- **Explainable transaction fraud scoring** — every flag comes with a plain-English reason, not just a number
-- **GenAI-era threat detection** — a dedicated module for voice/call-based scam detection
+> **This is a research prototype.** It is not connected to any bank, every
+> customer and payment in it is simulated, and it does not protect real money.
 
 ---
 
-## Features
+## The problem
 
-- Real-time transaction fraud risk scoring using a trained XGBoost model
-- SHAP-based explainability layer that converts feature attributions into human-readable justifications
-- Scam/impersonation call detection module (rule-based heuristics on call metadata and transcripts)
-- Interactive dashboard with live stats, a flagged-transactions table, and a manual "test a transaction" form
-- Clean, minimal tech stack — easy to run locally for demos and viva
+In an authorised push payment (APP) scam — digital arrest, a fake bank officer, a
+cloned voice saying your son is in hospital — the victim presses send themselves.
+The device is theirs, the session is genuine, the credentials are correct. Every
+signal a bank's fraud model looks at is real, because it *is* real.
 
----
+The evidence was in the phone call four minutes earlier. The handset heard it.
+The bank never will.
 
-## Tech Stack
+## What is actually new here
 
-| Layer | Technology |
-|---|---|
-| Backend | Python, FastAPI |
-| ML / Modeling | XGBoost, SHAP |
-| Voice/Call Module | Rule-based heuristics (acoustic + NLP features planned as future work) |
-| Database | SQLite |
-| Frontend | React, Tailwind CSS |
-| Datasets | [PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1), [IEEE-CIS Fraud Detection](https://www.kaggle.com/competitions/ieee-fraud-detection) |
+On-device scam-call detection is not new: Google ships it on Android. Payment-side
+APP scam scoring is not new either: Mastercard's Consumer Fraud Risk runs in UK
+banks. **The gap is that they do not talk to each other**, and we could find no
+peer-reviewed work measuring what that broken link is worth.
 
----
+So this project measures three things:
 
-## Project Structure
+- **RQ-b — partial observability.** No bank gets full handset coverage on day
+  one. How much benefit survives at 10% or 25% adoption?
+- **RQ-c — the privacy exchange rate.** What detection do you give up by sending
+  a score and tactic labels instead of the words?
+- **The cost of acting.** Not accuracy, but rupees saved against false holds per
+  1,000 genuine customers.
 
-```
-.
-├── backend/
-│   ├── app/
-│   │   ├── main.py              # FastAPI app entrypoint
-│   │   ├── routes/               # API route definitions
-│   │   ├── models/                # Trained model + SHAP explainer
-│   │   ├── schemas/               # Pydantic request/response models
-│   │   └── db/                    # SQLite database setup
-│   ├── train_model.py            # Script to train the XGBoost fraud model
-│   ├── requirements.txt
-│   └── README.md
-├── frontend/
-│   ├── src/
-│   │   ├── components/           # Dashboard, transaction table, forms
-│   │   ├── pages/
-│   │   └── App.jsx
-│   ├── package.json
-│   └── README.md
-├── docs/
-│   └── project_synopsis.docx     # Formal project synopsis
-└── README.md
+## What crosses the boundary
+
+The transcript stays on the device. The bank receives four things:
+
+```json
+{ "score": 0.94, "tactics": ["authority_impersonation", "secrecy"],
+  "age_minutes": 4, "count_72h": 3 }
 ```
 
+This is enforced structurally, not by policy: the endpoint has no transcript
+field, and `conversations` has no column to store one. `tests/test_api_contract.py`
+asserts both, and sends a transcript anyway to prove it is ignored.
+
 ---
 
-## Getting Started
+## Honest findings
 
-### Prerequisites
-- Python 3.10+
-- Node.js 18+
-- npm or yarn
+Running the product found more problems than building it did. These are the ones
+that matter, and all of them are visible in the app under **Model & research**.
 
-### Backend Setup
+| Finding | Measurement |
+| --- | --- |
+| **The detector was trained on SMS; the headline scam is a call.** `"Please share your OTP"` scores **0.073**. `"Transfer your balance to this safe account"` scores **0.005**. | PR-AUC **0.97** on its own SMS fold, **0.65** on call turns. Catches 4 of 20. |
+| **Public scam labels encode topic, not coercion.** ScamShield marks 19,439 telemarketing rows as scams and its `UPI Fraud` intent contains legitimate cashback marketing. We derived our own `coercion` label and discarded theirs. | Held-out probe of 70 hand-written hard negatives: false alarms cut 30% → 17% by weighted benign augmentation. |
+| **Devanagari is under-detected**, so scams written in it are likelier to be missed. scikit-learn's tokeniser splits Devanagari at every vowel sign, leaving only character n-grams. | −0.081 vs English, 95% CI excludes zero. |
+| **Our simulator twice handed the model a shortcut.** First conversation *presence* (14× lift), then conversation *recency*. | Both fixed; recency lift now 1.4×. Payment-only PR-AUC 0.31, well under the 0.75 tripwire. |
 
-```bash
-cd backend
-python -m venv venv
-source venv/bin/activate        # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
+Because of the first row, **the conversation channel may raise a payment's risk
+but never lower it**. A low score usually means our detector could not read the
+call, not that the call was harmless. Offline metrics are reported *without* this
+guard, so no published number is flattered by it.
 
-# Train the fraud detection model (only needed once)
-python train_model.py
+### Guards against fooling ourselves
 
-# Run the API server
-uvicorn app.main:app --reload
+- **A leakage tripwire.** If a payment-only model exceeds PR-AUC 0.75, the build
+  fails. An earlier simulator hit 0.83 because scam amounts were forced into every
+  customer's top decile.
+- **Negatives-only authoring.** Hand-written probe data is benign, so it can only
+  make our numbers worse. The one exception is `scripts/10_channel_transfer.py`,
+  which authors scam utterances *to demonstrate our own detector failing*.
+- **Causal features only.** No post-settlement balances. `tests/test_features_causal.py`
+  truncates the timeline and asserts surviving rows are unchanged.
+- **Exact train/serve parity.** The browser runs the same model that was measured:
+  27 TypeScript tests check it against fixtures generated by scikit-learn itself,
+  and the pruning cost is **0.000000**.
+
+---
+
+## Run it locally
+
+Requirements: Python 3.11+, Node 18+.
+
+```powershell
+git clone <repo-url>; cd Explainable-Real-Time-Fraud-Detection-System-for-Gen-Ai-Era-Financial-Threats
 ```
 
-The API will be available at `http://localhost:8000`. Interactive API docs at `http://localhost:8000/docs`.
-
-### Frontend Setup
-
-```bash
-cd frontend
-npm install
-npm run dev
+```powershell
+python -m venv .venv; .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
 ```
 
-The dashboard will be available at `http://localhost:5173`.
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --port 8000
+```
+
+In a second terminal:
+
+```powershell
+cd frontend; npm install; npm run dev
+```
+
+Then open <http://localhost:5173>. The API proxy is configured in one place
+(`frontend/vite.config.ts`), deliberately — a port hardcoded in two files is how
+the v0 prototype broke.
+
+### Demo accounts
+
+| Email | Role | Can |
+| --- | --- | --- |
+| `analyst@aegisx.demo` | analyst | hold, release, comment, give feedback |
+| `admin@aegisx.demo` | admin | also block, escalate, read the audit log, reset the demo |
+
+The password comes from `AEGISX_DEMO_PASSWORD`; locally it defaults to
+`aegisx-demo-2026`. A deployment sets its own, so this value does not unlock it.
+Roles are enforced **server-side** — the UI only hides buttons.
+
+### With Docker
+
+```powershell
+docker compose up --build
+```
 
 ---
 
-## API Endpoints
+## Reproducing the results
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/transactions/score` | Score a transaction for fraud risk |
-| `GET` | `/transactions/{id}/explanation` | Get a human-readable explanation for a flagged transaction |
-| `GET` | `/transactions` | List recent scored transactions |
-| `POST` | `/calls/score` | Score a call for scam/impersonation likelihood |
-| `GET` | `/dashboard/summary` | Aggregate stats for the dashboard |
+Every number in the app and the paper is written by these scripts into
+`results/`. Nothing is hardcoded in the frontend; anything a script has not
+produced is shown as missing.
 
----
+```powershell
+.\.venv\Scripts\python.exe scripts\01_fetch_data.py
+```
 
-## How It Works
+| Script | Produces |
+| --- | --- |
+| `01_fetch_data.py` | UCI SMS Spam + ScamShield into `data/raw/` |
+| `02_train_text.py` | coercion detector, 3 arms + weight sweep, browser export |
+| `03_build_payments.py` | simulated payments, anti-cheat checks, **leakage tripwire** |
+| `04_experiments.py` | 5 seeds × 10 models, CIs, Holm-corrected tests, RQ-b, RQ-c, policy |
+| `05_train_production_model.py` | served model + model card |
+| `08_export_parity_fixture.py` | browser/sklearn parity fixtures |
+| `09_language_probe.py` | English vs Hinglish vs Devanagari minimal pairs |
+| `10_channel_transfer.py` | SMS → call transfer gap |
 
-1. A transaction is submitted to `/transactions/score`.
-2. The trained XGBoost model returns a fraud probability.
-3. SHAP computes feature attributions for that specific prediction, which are translated into a plain-English explanation (e.g. *"Flagged because transaction amount is 5x this account's average and occurred at an unusual hour"*).
-4. In parallel, call metadata can be submitted to `/calls/score`, which applies heuristic checks (urgency language, OTP/PIN requests, caller ID mismatches) to flag likely scam calls.
-5. Both signals surface on a single dashboard for review.
+Run `04` last and expect it to take roughly an hour.
 
----
+## Tests
 
-## Evaluation
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -q
+```
 
-The transaction fraud model is evaluated on:
-- Precision, Recall, F1-score
-- AUC-PR (used instead of plain accuracy/ROC due to class imbalance in fraud data)
-- End-to-end inference latency
+```powershell
+cd frontend; npx vitest run
+```
 
----
+34 Python tests (causal features, redaction, API contract, audit tamper-evidence)
+and 27 TypeScript tests (scikit-learn parity, analyzer edge cases).
 
-## Roadmap / Future Work
+## Layout
 
-- [ ] Replace rule-based call scoring with real acoustic feature extraction (voice pitch/synthetic-speech indicators)
-- [ ] Extend GenAI-threat coverage to text-based phishing detection
-- [ ] Add a tiered on-device/cloud cascade architecture for low-latency edge inference
-- [ ] Human-rubric evaluation study of explanation quality
+```
+aegisx/        feature pipeline, simulator, models, policy, explanations
+backend/app/   FastAPI: auth, payments, conversations, simulator, meta
+frontend/src/  React + TS; detector/ runs the model in the browser
+scripts/       everything that writes results/
+docs/          PLAN, RELATED_WORK, DESIGN, MODEL_CARD, SIMULATOR_ASSUMPTIONS
+legacy/        the v0 prototype, kept as a named baseline
+```
 
----
+## Documentation
 
-## Team
+- [`docs/PLAN.md`](docs/PLAN.md) — audit of the v0 prototype and the rebuild plan
+- [`docs/RELATED_WORK.md`](docs/RELATED_WORK.md) — every entry link-checked
+- [`docs/SIMULATOR_ASSUMPTIONS.md`](docs/SIMULATOR_ASSUMPTIONS.md) — every number, marked grounded or guessed
+- [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md) — intended use, limitations, ethics
+- [`docs/DESIGN.md`](docs/DESIGN.md) — the three visual directions and why one was chosen
+- [`CLAUDE.md`](CLAUDE.md) — decisions and commands
 
-| Name | Role |
-|---|---|
-| _Member 1_ | Fraud Model Lead |
-| _Member 2_ | Explainability Lead |
-| _Member 3_ | Voice/Threat Module Lead |
-| _Member 4_ | Integration & Evaluation Lead |
+## Limitations
 
----
+No public dataset pairs scam conversations with the payments they cause, so the
+link between the two is simulated — and we generate the very thing we measure.
+The anti-cheat checks constrain how easy we can accidentally make the task; they
+cannot make it real. No user study was run, so the warning wording is reasoned
+from how these scams work rather than tested on the people it is for. An
+LLM-paraphrased scam script that avoids our vocabulary is the obvious attack and
+we have not measured it.
 
-## License
-
-This project is developed for academic purposes as part of a B.Tech major project at VIT Pune.
+TY project (semester 1), VIT Pune.

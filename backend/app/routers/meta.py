@@ -80,6 +80,7 @@ def results():
         "faithfulness": _read("faithfulness.json"),
         "cost_sensitivity": _read("cost_sensitivity.json"),
         "language_probe": _read("language_probe.json"),
+        "channel_transfer": _read("channel_transfer.json"),
         "browser_export": _read("browser_export.json"),
         "model_card": _read("../models/MODEL_CARD.json"),
     }

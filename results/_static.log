@@ -1,0 +1,17 @@
+INFO:     Started server process [31520]
+INFO:     Waiting for application startup.
+{"ts":"2026-12-10 20:22:32,647","level":"INFO","logger":"aegisx","msg":"models loaded"}
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8011 (Press CTRL+C to quit)
+{"ts":"2026-12-10 20:22:33,320","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 19.9ms rid=30f433ad6bbb"}
+INFO:     127.0.0.1:64899 - "GET /api/health HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:22:33,553","level":"INFO","logger":"aegisx","msg":"GET / -> 200 in 132.3ms rid=7cbc7fa68cee"}
+INFO:     127.0.0.1:64900 - "GET / HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:22:33,699","level":"INFO","logger":"aegisx","msg":"GET /research -> 200 in 1.8ms rid=a683ef76f55a"}
+INFO:     127.0.0.1:64901 - "GET /research HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:22:33,811","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 2.1ms rid=d06ea8ef8741"}
+INFO:     127.0.0.1:64902 - "GET /api/health HTTP/1.1" 200 OK
+{"ts":"2026-12-10 20:22:33,915","level":"INFO","logger":"aegisx","msg":"GET /api/nope -> 404 in 0.8ms rid=236c62a70a7a"}
+INFO:     127.0.0.1:64903 - "GET /api/nope HTTP/1.1" 404 Not Found
+{"ts":"2026-12-10 20:22:34,011","level":"INFO","logger":"aegisx","msg":"GET /models/coercion-linear.json -> 200 in 1.6ms rid=abe790029a7c"}
+INFO:     127.0.0.1:64904 - "GET /models/coercion-linear.json HTTP/1.1" 200 OK

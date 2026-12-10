@@ -9,9 +9,12 @@ import logging
 import time
 import uuid
 
-from fastapi import FastAPI, Request
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from .config import settings
 from .db import SessionLocal, init_db
@@ -106,3 +109,39 @@ def root() -> dict:
         "disclaimer": "RESEARCH PROTOTYPE. Does not protect real money.",
         "docs": "/api/docs",
     }
+
+
+# ---------------------------------------------------------------- static site
+#
+# In production one process serves both the API and the built frontend, so the
+# whole prototype is one URL. That removes the two failure modes that broke the
+# v0 prototype -- a port hardcoded in two places, and CORS between them -- and
+# free hosting tiers give you one web process in any case.
+#
+# In development this block does nothing: Vite serves the frontend on 5173 and
+# proxies /api here, which keeps hot reload.
+_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+
+if _DIST.is_dir():
+    app.mount("/assets", StaticFiles(directory=_DIST / "assets"), name="assets")
+
+    if (_DIST / "models").is_dir():
+        app.mount("/models", StaticFiles(directory=_DIST / "models"), name="models")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str):
+        """Serve the SPA, letting real files win.
+
+        The catch-all is registered last so every API route already matched.
+        An unknown /api/* path must still 404 as JSON rather than silently
+        returning the HTML shell -- a frontend that receives HTML where it
+        expected JSON fails in a way that is very hard to read.
+        """
+        if full_path.startswith("api/"):
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "no such endpoint")
+        candidate = (_DIST / full_path).resolve()
+        if full_path and candidate.is_file() and candidate.is_relative_to(_DIST):
+            return FileResponse(candidate)
+        return FileResponse(_DIST / "index.html")
+else:
+    log.info("frontend/dist not present; serving API only (run: cd frontend && npm run build)")

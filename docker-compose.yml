@@ -1,0 +1,21 @@
+services:
+  aegisx:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      AEGISX_ENV: production
+      # Required in production. The app refuses to start without a real secret
+      # and reports any remaining config problems on /api/health.
+      AEGISX_SECRET_KEY: ${AEGISX_SECRET_KEY:?set AEGISX_SECRET_KEY, e.g. python -c "import secrets;print(secrets.token_urlsafe(48))"}
+      AEGISX_DEMO_PASSWORD: ${AEGISX_DEMO_PASSWORD:?set AEGISX_DEMO_PASSWORD to something other than the README default}
+      AEGISX_ALLOWED_ORIGINS: ${AEGISX_ALLOWED_ORIGINS:-http://localhost:8000}
+    volumes:
+      # Keep the sqlite file across restarts. For anything beyond a demo this
+      # would be Postgres; sqlite is a deliberate scope cut, not a view about
+      # what a bank should run.
+      - aegisx-data:/app/var
+    restart: unless-stopped
+
+volumes:
+  aegisx-data:

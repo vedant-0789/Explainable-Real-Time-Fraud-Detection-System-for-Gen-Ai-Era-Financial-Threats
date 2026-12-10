@@ -1,0 +1,220 @@
+"""The API returns what the frontend actually reads.
+
+WHY THIS FILE EXISTS
+--------------------
+The v0 prototype's frontend read `fraud_probability` and `verdict`, neither of
+which the API ever returned, and nobody noticed because nothing checked. We
+then reproduced the same class of bug in the rebuild: the simulator screen read
+`decision.status`, which that endpoint does not send, and one undefined property
+blanked the entire page in the browser.
+
+TypeScript cannot catch this. Types describe what we BELIEVE crosses the
+network; only a test that calls the real endpoint can check what does. So every
+field the frontend depends on is named here explicitly. If a response shape
+changes, this fails instead of the demo.
+
+The field lists are deliberately written out rather than generated from the
+Pydantic models -- generating them from the server would only prove the server
+agrees with itself.
+"""
+
+from __future__ import annotations
+
+import os
+
+import pytest
+from fastapi.testclient import TestClient
+
+os.environ.setdefault("AEGISX_ENV", "development")
+os.environ.setdefault("AEGISX_DEMO_PASSWORD", "test-password-not-a-secret")
+
+from backend.app.main import app  # noqa: E402
+
+PASSWORD = os.environ["AEGISX_DEMO_PASSWORD"]
+
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+def _token(client, email: str) -> str:
+    r = client.post("/api/auth/login", data={"username": email, "password": PASSWORD})
+    assert r.status_code == 200, r.text
+    return r.json()["access_token"]
+
+
+@pytest.fixture(scope="module")
+def analyst(client):
+    return {"Authorization": f"Bearer {_token(client, 'analyst@aegisx.demo')}"}
+
+
+@pytest.fixture(scope="module")
+def admin(client):
+    return {"Authorization": f"Bearer {_token(client, 'admin@aegisx.demo')}"}
+
+
+def has_fields(obj: dict, fields: set[str], where: str) -> None:
+    missing = fields - set(obj)
+    assert not missing, f"{where} is missing {sorted(missing)}; frontend reads these"
+
+
+# --------------------------------------------------------------- shapes
+
+def test_health_shape(client):
+    r = client.get("/api/health")
+    assert r.status_code == 200
+    has_fields(r.json(), {"status", "env", "database", "artifacts",
+                          "configuration_warnings", "disclaimer"}, "health")
+
+
+def test_attack_response_matches_what_the_simulator_screen_reads(client):
+    r = client.post("/api/simulate/attack", json={"scenario": "digital_arrest"})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    has_fields(d, {"scenario", "title", "summary", "customer", "conversation",
+                   "payment", "decision", "explanation", "is_simulated"}, "attack")
+    has_fields(d["conversation"], {"id", "score", "tactics", "timeline",
+                                   "ended_at", "transcript_left_device"}, "conversation")
+    has_fields(d["payment"], {"id", "amount", "payee_id", "status"}, "payment")
+
+    # This is the exact bug that blanked the page: `status` lives on `payment`,
+    # not on `decision`. Asserted in both directions so neither side drifts.
+    assert "status" not in d["decision"], (
+        "decision.status reappeared; the simulator screen reads payment.status"
+    )
+    has_fields(d["decision"], {"risk_score", "risk_band", "action", "expected_costs",
+                               "counterfactual", "conversation_envelope",
+                               "customer_warning", "evidence_guard"}, "decision")
+    has_fields(d["decision"]["counterfactual"],
+               {"p_with_conversation", "p_without_conversation", "action_with",
+                "action_without", "changed", "statement"}, "counterfactual")
+    has_fields(d["decision"]["conversation_envelope"],
+               {"conv_present", "conv_score", "conv_age_minutes", "conv_count_72h",
+                "tactics"}, "envelope")
+    has_fields(d["decision"]["evidence_guard"],
+               {"applied", "model_score", "score_used", "why"}, "evidence_guard")
+    has_fields(d["explanation"], {"base_value", "contributions", "channel_totals"},
+               "explanation")
+    for c in d["explanation"]["contributions"]:
+        has_fields(c, {"feature", "label", "value", "shap", "direction", "channel"},
+                   "shap contribution")
+        assert c["channel"] in {"payment", "conversation"}
+    for t in d["conversation"]["timeline"]:
+        has_fields(t, {"index", "speaker", "text", "cumulative_score", "tactics", "at"},
+                   "timeline turn")
+
+
+def test_payment_list_and_detail_shape(client, analyst):
+    client.post("/api/simulate/attack", json={"scenario": "fake_bank_officer"})
+    r = client.get("/api/payments?limit=5", headers=analyst)
+    assert r.status_code == 200
+    rows = r.json()
+    assert rows, "expected seeded payments"
+    for row in rows:
+        has_fields(row, {"id", "customer_id", "created_at", "amount", "payee_id",
+                         "payee_label", "risk_score", "risk_band", "action",
+                         "status", "is_simulated", "scenario"}, "payment row")
+
+    d = client.get(f"/api/payments/{rows[0]['id']}", headers=analyst).json()
+    has_fields(d, {"explanation", "expected_costs", "conv_envelope", "features",
+                   "case"}, "payment detail")
+
+
+def test_dashboard_summary_shape(client, analyst):
+    d = client.get("/api/dashboard/summary", headers=analyst).json()
+    has_fields(d, {"payments_total", "by_action", "by_risk_band", "open_cases",
+                   "escalated_cases", "value_withheld_inr", "conversations_total",
+                   "conversations_high_risk", "analyst_feedback"}, "summary")
+
+
+def test_results_endpoint_declares_what_is_missing(client):
+    d = client.get("/api/meta/results").json()
+    assert "_missing" in d, "the research page relies on _missing to avoid inventing numbers"
+    assert isinstance(d["_missing"], list)
+
+
+# --------------------------------------------------------------- privacy
+
+def test_envelope_endpoint_ignores_a_transcript_if_one_is_sent(client):
+    r = client.post("/api/conversations/envelope", json={
+        "customer_id": "CUST000001", "score": 0.9,
+        "tactics": ["authority_impersonation"], "channel": "call",
+        "transcript": "this must never be stored",
+    })
+    assert r.status_code == 200, r.text
+    assert r.json()["transcript_received"] is False
+
+
+def test_no_transcript_column_exists_at_all(client):
+    from backend.app.models import Conversation
+    cols = {c.name for c in Conversation.__table__.columns}
+    assert "transcript" not in cols
+    assert "text" not in cols
+    # local_excerpt is demo-only and must stay nullable, never required.
+    assert Conversation.__table__.columns["local_excerpt"].nullable
+
+
+# --------------------------------------------------------------- authz
+
+def test_unauthenticated_cannot_list_payments(client):
+    assert client.get("/api/payments").status_code == 401
+
+
+def test_bad_password_is_rejected(client):
+    r = client.post("/api/auth/login",
+                    data={"username": "analyst@aegisx.demo", "password": "wrong"})
+    assert r.status_code == 401
+
+
+def test_analyst_cannot_block_or_escalate(client, analyst):
+    pid = client.post("/api/simulate/attack",
+                      json={"scenario": "digital_arrest"}).json()["payment"]["id"]
+    for action in ("block", "escalate"):
+        r = client.post(f"/api/payments/{pid}/case-action", headers=analyst,
+                        json={"action": action, "disposition": "confirmed_scam"})
+        assert r.status_code == 403, f"analyst was allowed to {action}"
+
+
+def test_admin_can_escalate_and_it_freezes_the_account(client, admin):
+    pid = client.post("/api/simulate/attack",
+                      json={"scenario": "digital_arrest"}).json()["payment"]["id"]
+    r = client.post(f"/api/payments/{pid}/case-action", headers=admin,
+                    json={"action": "escalate", "disposition": "confirmed_scam"})
+    assert r.status_code == 200, r.text
+    assert r.json()["account_frozen"] is True
+
+
+def test_analyst_cannot_reset_the_demo(client, analyst):
+    assert client.post("/api/simulate/reset", headers=analyst).status_code == 403
+
+
+# --------------------------------------------------------------- audit
+
+def test_audit_chain_verifies(client, admin):
+    d = client.get("/api/audit/verify", headers=admin).json()
+    assert d["valid"] is True, d
+    assert d["entries"] > 0
+
+
+def test_audit_chain_detects_tampering(client, admin):
+    """A tamper-EVIDENT log is only worth the test that proves it notices."""
+    from backend.app.db import SessionLocal
+    from backend.app.models import AuditEvent
+
+    db = SessionLocal()
+    try:
+        row = db.query(AuditEvent).order_by(AuditEvent.id.desc()).first()
+        assert row is not None
+        original = row.payload_json
+        row.payload_json = {"tampered": True}
+        db.commit()
+
+        assert client.get("/api/audit/verify", headers=admin).json()["valid"] is False
+
+        row.payload_json = original
+        db.commit()
+        assert client.get("/api/audit/verify", headers=admin).json()["valid"] is True
+    finally:
+        db.close()

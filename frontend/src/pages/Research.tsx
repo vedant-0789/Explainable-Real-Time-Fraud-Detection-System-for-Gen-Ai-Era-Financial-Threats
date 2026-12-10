@@ -60,6 +60,7 @@ export function Research() {
           const sim = (r['simulator'] ?? null) as Record<string, unknown> | null
           const bexp = (r['browser_export'] ?? null) as Record<string, unknown> | null
           const lang = (r['language_probe'] ?? null) as Record<string, unknown> | null
+          const chan = (r['channel_transfer'] ?? null) as Record<string, unknown> | null
 
           return (
             <div className="space-y-5">
@@ -314,6 +315,15 @@ export function Research() {
                 </Card>
               )}
 
+              {chan && (
+                <Card
+                  title="The detector was trained on SMS. The headline scam is a phone call."
+                  subtitle="The most important limitation in this project"
+                >
+                  <ChannelPanel chan={chan} />
+                </Card>
+              )}
+
               {lang && (
                 <Card
                   title="Does the detector treat languages differently?"
@@ -455,6 +465,70 @@ function TextModelPanel({ text }: { text: Record<string, unknown> }) {
           {note}
         </p>
       )}
+    </>
+  )
+}
+
+function ChannelPanel({ chan }: { chan: Record<string, unknown> }) {
+  const n = (k: string) => chan[k] as number
+  const misses = (chan['worst_misses'] ?? []) as { text: string; score: number }[]
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="rounded bg-surface-2 px-3 py-2">
+          <div className="label">PR-AUC on SMS</div>
+          <div className="num mt-0.5 text-lg text-risk-low">{fixed(n('sms_test_pr_auc'), 3)}</div>
+          <div className="text-2xs text-ink-3">its own test fold</div>
+        </div>
+        <div className="rounded bg-surface-2 px-3 py-2">
+          <div className="label">PR-AUC on calls</div>
+          <div className="num mt-0.5 text-lg text-risk-critical">
+            {fixed(n('model_pr_auc_on_calls'), 3)}
+          </div>
+          <div className="text-2xs text-ink-3">authored call turns</div>
+        </div>
+        <div className="rounded bg-surface-2 px-3 py-2">
+          <div className="label">Scam turns caught</div>
+          <div className="num mt-0.5 text-lg">{pct(n('model_recall_at_0.5'), 0)}</div>
+          <div className="text-2xs text-ink-3">at threshold 0.5</div>
+        </div>
+        <div className="rounded bg-surface-2 px-3 py-2">
+          <div className="label">Tactic rules caught</div>
+          <div className="num mt-0.5 text-lg">{pct(n('rules_recall'), 0)}</div>
+          <div className="text-2xs text-ink-3">
+            {pct(n('rules_false_positive_rate'), 0)} false positives
+          </div>
+        </div>
+      </div>
+
+      {misses.length > 0 && (
+        <div className="mt-3">
+          <div className="label mb-1">What the model scores near zero</div>
+          <ul className="space-y-1 text-xs">
+            {misses.map((m) => (
+              <li key={m.text} className="flex items-start gap-2">
+                <span className="num shrink-0 text-risk-critical">{fixed(m.score, 3)}</span>
+                <span className="text-ink-2">“{m.text}”</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <p className="mt-3 max-w-3xl text-2xs leading-relaxed text-ink-3">
+        {chan['interpretation'] as string}
+      </p>
+      <p className="mt-2 max-w-3xl rounded border border-risk-medium/40 bg-risk-medium/5 p-2.5 text-2xs leading-relaxed text-ink-2">
+        <strong className="text-ink">What we changed because of this.</strong> The conversation
+        channel may now raise a payment's risk but never lower it. Inside the simulator a low
+        conversation score genuinely means "not coercive", because conversations there are scored
+        by the same detector that generated them — the detector is reliable by construction. In
+        deployment it mostly means "we could not read this call". Letting that subtract risk would
+        hand an attacker a lever: run a scam the detector cannot parse and the victim's payment
+        ends up scored safer than if no call had happened. Since the guarded score is never below
+        the model's own, it can only add friction — it cannot manufacture recall, and the offline
+        numbers above are reported without it.
+      </p>
     </>
   )
 }
