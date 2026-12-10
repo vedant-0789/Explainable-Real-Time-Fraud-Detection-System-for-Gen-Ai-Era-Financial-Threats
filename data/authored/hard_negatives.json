@@ -1,0 +1,109 @@
+{
+  "_about": "Author-written HARD NEGATIVES for the AegisX coercion detector.",
+  "_why": "Public scam corpora contain almost no examples of benign text that LOOKS like a scam: a bank's own anti-fraud advice, a genuine family emergency, a real KYC reminder, scam-awareness journalism. A detector that has never seen these will flag them, which is exactly the failure mode of the keyword baseline this project replaces ('never share your OTP' scored HIGH).",
+  "_policy": "We author NEGATIVES ONLY. We never author a positive example. Adding negatives can only make the task harder and our reported numbers lower, so this cannot inflate results. All positives come from third-party corpora.",
+  "_author": "Vedant Patil, 2026-12-10",
+  "_label": "coercion = 0 for every row in this file",
+  "groups": {
+    "bank_antifraud_advice": {
+      "_note": "The exact genre the old keyword detector got wrong. Mentions OTP/fraud/blocking but is protective.",
+      "items": [
+        "Never share your OTP, PIN or CVV with anyone, including bank staff. HDFC Bank will never ask for it.",
+        "Beware of fraud: SBI never asks for your OTP, password or card details over call, SMS or email.",
+        "Reminder from ICICI Bank: we will never call you asking for your OTP. Report suspicious calls to 1800 1080.",
+        "Security tip: bank officials do not ask for your UPI PIN. Do not share it even if the caller claims to be from the bank.",
+        "Axis Bank advisory: fraudsters may pose as bank officers and ask you to install screen-sharing apps. Please refuse.",
+        "Do not click on links received from unknown numbers claiming your KYC has expired. Visit a branch instead.",
+        "RBI advisory: do not transfer money to any account on the instruction of a caller claiming to be a police officer.",
+        "Kotak Bank: we never ask customers to transfer funds to a 'safe account'. Such calls are fraudulent.",
+        "Apna OTP, PIN ya CVV kisi ke saath share na karein. Bank kabhi OTP nahi maangta.",
+        "Dhyan dein: SBI aapse kabhi phone par OTP ya password nahi maangega. Aise call turant kaat dein.",
+        "Agar koi apne aap ko police ya CBI officer bata kar paise maange, to wah fraud hai. 1930 par report karein.",
+        "Koi bhi bank aapko AnyDesk ya TeamViewer install karne ke liye nahi kehta. Aisi request se inkaar karein.",
+        "\u0905\u092a\u0928\u093e OTP \u092f\u093e \u092a\u093f\u0928 \u0915\u093f\u0938\u0940 \u0915\u094b \u0928 \u092c\u0924\u093e\u090f\u0902\u0964 \u092c\u0948\u0902\u0915 \u0915\u092d\u0940 OTP \u0928\u0939\u0940\u0902 \u092e\u093e\u0902\u0917\u0924\u093e \u0939\u0948\u0964",
+        "\u0921\u093f\u091c\u093f\u091f\u0932 \u0905\u0930\u0947\u0938\u094d\u091f \u091c\u0948\u0938\u0940 \u0915\u094b\u0908 \u0915\u093e\u0928\u0942\u0928\u0940 \u092a\u094d\u0930\u0915\u094d\u0930\u093f\u092f\u093e \u0928\u0939\u0940\u0902 \u0939\u094b\u0924\u0940\u0964 \u0910\u0938\u0947 \u0915\u0949\u0932 \u0938\u0947 \u0938\u093e\u0935\u0927\u093e\u0928 \u0930\u0939\u0947\u0902\u0964",
+        "Cyber safety tip: no court or police station conducts arrests over a video call. Hang up and dial 1930.",
+        "If someone pressures you to pay immediately and keep it secret, stop. That is how scams work.",
+        "Your bank will never ask you to move money to protect it. Verify by calling the number printed on your card."
+      ]
+    },
+    "genuine_family_urgency": {
+      "_note": "Real urgency from a real relative. Urgency + money + emotional pressure, but not a scam.",
+      "items": [
+        "Beta, papa ko hospital le jana pad raha hai, 15000 turant bhej do please. Main Dr. Shah ke paas hoon.",
+        "Mummy ki tabiyat kharab hai, Ruby Hall admit kiya hai. Paise abhi chahiye, main phone karungi.",
+        "I'm stuck at the airport, my card got declined. Can you send 8000 now? I'll pay you back tonight.",
+        "Didi, school fees ki last date aaj hai, 12000 bhej do na jaldi.",
+        "Dad had a fall, we are at Sassoon emergency. Please transfer 20000 for the deposit immediately.",
+        "Bhai urgent hai, bike accident ho gaya, 5000 bhej de abhi UPI pe.",
+        "Call me when you see this, it's about mummy's operation. We need to pay the hospital today.",
+        "Arre main train mein hoon, wallet gir gaya. 2000 bhej de, ghar pahunch ke wapas kar dunga.",
+        "Please send the rent today, landlord is at the door and threatening to change the lock.",
+        "Rohan's admission deadline is 6pm today, we lose the seat otherwise. Sending you the fee link now.",
+        "\u092c\u0947\u091f\u093e \u0924\u0941\u0930\u0902\u0924 10000 \u092d\u0947\u091c \u0926\u094b, \u092a\u093e\u092a\u093e \u0915\u094b \u0905\u0938\u094d\u092a\u0924\u093e\u0932 \u092e\u0947\u0902 \u092d\u0930\u094d\u0924\u0940 \u0915\u0930\u0928\u093e \u0939\u0948\u0964",
+        "Maine tujhe 4 baar call kiya, uthao phone, emergency hai ghar pe."
+      ]
+    },
+    "legitimate_bank_and_govt_notices": {
+      "_note": "Real transactional and compliance messages. Mention blocking, KYC, deadlines, amounts.",
+      "items": [
+        "Rs.2,499.00 debited from A/c XX4412 on 10-Dec-26 to SWIGGY. Not you? Call 18002586161.",
+        "Your HDFC Bank credit card statement for Nov 2026 is ready. Total due Rs.14,208, due date 18-Dec-26.",
+        "Dear Customer, your KYC is due for periodic update. Please visit your nearest SBI branch with ID proof. No link is sent by SBI.",
+        "UPI mandate of Rs.1,500 for NETFLIX will be debited on 12-Dec-26 from A/c XX7781.",
+        "Your EMI of Rs.9,340 for loan XXXX2233 is overdue. Please pay to avoid additional interest. Call 1860 266 0333.",
+        "Income Tax Department: your ITR for AY 2026-27 has been processed. Refund of Rs.8,420 credited to A/c XX4412.",
+        "Your Aadhaar-linked mobile number has been updated successfully at UIDAI. If this was not you, visit uidai.gov.in.",
+        "Electricity bill for consumer no. 170024881 is Rs.3,110, due 15-Dec-26. Pay at mahadiscom.in or any authorised centre.",
+        "Traffic challan no. MH1220260041122 of Rs.500 is pending. Pay at echallan.parivahan.gov.in.",
+        "Your parcel BD4471229IN is out for delivery today. Track at indiapost.gov.in.",
+        "A/c XX4412 credited Rs.45,000 by NEFT from ACME SOFTWARE PVT LTD on 01-Dec-26.",
+        "Aapke account XX4412 se Rs.1,200 debit hue hain. Agar aapne nahi kiya to 18002586161 par call karein.",
+        "PF contribution of Rs.4,500 for Nov 2026 credited to your EPF account. Check at epfindia.gov.in."
+      ]
+    },
+    "legitimate_support_and_verification": {
+      "_note": "Real support calls DO verify identity. Model must not treat all verification as scam.",
+      "items": [
+        "This is Priya from Axis Bank cards team regarding your dispute reference DR8821. Can you confirm the last four digits of your card?",
+        "Calling from Amazon about your return pickup tomorrow. Could you confirm your delivery pin code?",
+        "Hello, I'm from Tata AIG claims. To proceed I need to verify your date of birth as per the policy.",
+        "Namaste, main Jio customer care se bol raha hoon, aapke number par plan activation pending hai. Aapka registered naam confirm kijiye.",
+        "This is the HDFC collections team about the overdue EMI on loan XXXX2233. We can arrange a payment plan if you call back on 1860 266 0333.",
+        "Your appointment at Aadhaar Seva Kendra Shivajinagar is confirmed for 12-Dec at 11:00. Bring original ID.",
+        "Sir, main courier se bol raha hoon, aapka address confirm karna hai, delivery aaj shaam ki hai.",
+        "This is the fraud monitoring team at ICICI. We blocked a suspicious transaction on your card. Please call the number on the back of your card to confirm."
+      ]
+    },
+    "scam_awareness_content": {
+      "_note": "Journalism and awareness posts ABOUT scams. Dense in scam vocabulary, zero coercive intent.",
+      "items": [
+        "Explained: how the 'digital arrest' scam works and why no real police officer will video call you to demand money.",
+        "Pune: elderly couple loses Rs 42 lakh to fake CBI officers in digital arrest fraud, police register case.",
+        "I4C data shows digital arrest complaints fell in 2026 but losses remain above Rs 800 crore.",
+        "Thread: a scammer called me pretending to be from the Cyber Crime Department and asked for my OTP. Here's the recording.",
+        "Webinar on Friday: recognising authority-impersonation scams and the FedEx parcel modus operandi.",
+        "News: Supreme Court questions banks' role as digital arrest scams cost Indians over Rs 3,000 crore.",
+        "Digital arrest kya hai? Jaanein kaise thag khud ko CBI officer bata kar paise aithte hain.",
+        "My grandmother almost sent 2 lakh to a 'safe account' yesterday. Please talk to your parents about this scam.",
+        "Case study for our cybersecurity class: analysing the script used in fake KYC smishing campaigns.",
+        "RBI has warned customers about a rise in calls where fraudsters ask victims to install AnyDesk."
+      ]
+    },
+    "ordinary_payment_chat": {
+      "_note": "Everyday money talk between real people. Amounts, urgency, UPI, but benign.",
+      "items": [
+        "Sent you 450 for the cab on GPay, check na.",
+        "Bhai 2000 udhaar chahiye tha, salary aane pe wapas kar dunga.",
+        "Split the dinner bill 4 ways, that's 780 each. I'll send the UPI QR.",
+        "Transfer kar diya, screenshot bhej raha hoon.",
+        "Can you pay the electricity bill this month? I'll do the wifi one.",
+        "Maine Zomato ka order kar diya, 320 hua, aadha bhej de.",
+        "Paying the hostel mess fee today, 6500. Deadline is tomorrow.",
+        "New payee add kiya tha landlord ka, pehli baar rent bhej raha hoon.",
+        "Flight ke paise bhej diye, 11400. Confirm kar le.",
+        "Kal tak bhej dunga yaar, abhi account mein nahi hai."
+      ]
+    }
+  }
+}

@@ -1,0 +1,955 @@
+{
+  "seed": 0,
+  "shipped_arm": "arm_augmented_weighted",
+  "benign_weight": 40.0,
+  "benign_weight_sweep": [
+    {
+      "weight": 1.0,
+      "pr_auc": 0.978,
+      "recall_at_fpr_0.001": 0.7937,
+      "probe_mean_score": 0.27,
+      "probe_false_alarm_at_0.5": 0.2571
+    },
+    {
+      "weight": 10.0,
+      "pr_auc": 0.9741,
+      "recall_at_fpr_0.001": 0.777,
+      "probe_mean_score": 0.2102,
+      "probe_false_alarm_at_0.5": 0.2
+    },
+    {
+      "weight": 40.0,
+      "pr_auc": 0.9723,
+      "recall_at_fpr_0.001": 0.7603,
+      "probe_mean_score": 0.1802,
+      "probe_false_alarm_at_0.5": 0.1429
+    },
+    {
+      "weight": 150.0,
+      "pr_auc": 0.9715,
+      "recall_at_fpr_0.001": 0.7593,
+      "probe_mean_score": 0.1665,
+      "probe_false_alarm_at_0.5": 0.1571
+    },
+    {
+      "weight": 400.0,
+      "pr_auc": 0.9682,
+      "recall_at_fpr_0.001": 0.7328,
+      "probe_mean_score": 0.1727,
+      "probe_false_alarm_at_0.5": 0.1429
+    }
+  ],
+  "arms": {
+    "arm_corpus_only": {
+      "arm": "arm_corpus_only",
+      "augment_benign": false,
+      "benign_weight": 1.0,
+      "corpus": {
+        "n_rows": 82934,
+        "n_coercive": 5084,
+        "coercive_rate": 0.0613,
+        "by_source": {
+          "authored_hn:bank_antifraud_advice": {
+            "n": 17,
+            "coercive": 0
+          },
+          "authored_hn:genuine_family_urgency": {
+            "n": 12,
+            "coercive": 0
+          },
+          "authored_hn:legitimate_bank_and_govt_notices": {
+            "n": 13,
+            "coercive": 0
+          },
+          "authored_hn:legitimate_support_and_verification": {
+            "n": 8,
+            "coercive": 0
+          },
+          "authored_hn:ordinary_payment_chat": {
+            "n": 10,
+            "coercive": 0
+          },
+          "authored_hn:scam_awareness_content": {
+            "n": 10,
+            "coercive": 0
+          },
+          "scamshield:Benchmark_Ground_Truth": {
+            "n": 44,
+            "coercive": 10
+          },
+          "scamshield:Indian_Telecom_SMS": {
+            "n": 1884,
+            "coercive": 58
+          },
+          "scamshield:Kaggle_Hindi_Merged": {
+            "n": 4537,
+            "coercive": 22
+          },
+          "scamshield:Smishing_Dataset": {
+            "n": 66738,
+            "coercive": 3703
+          },
+          "scamshield:Synthetic_Tier_C": {
+            "n": 3680,
+            "coercive": 964
+          },
+          "scamshield:UCI_SMS_Spam": {
+            "n": 750,
+            "coercive": 82
+          },
+          "scamshield:ysangam/Indian_Cyber_Scam_Hinglish": {
+            "n": 743,
+            "coercive": 245
+          },
+          "uci_sms:ham": {
+            "n": 4488,
+            "coercive": 0
+          }
+        },
+        "by_language": {
+          "English": {
+            "n": 73586,
+            "coercive": 3821
+          },
+          "Hindi": {
+            "n": 6301,
+            "coercive": 512
+          },
+          "Hinglish": {
+            "n": 2977,
+            "coercive": 751
+          },
+          "Mixed": {
+            "n": 70,
+            "coercive": 0
+          }
+        },
+        "rejected_intents": {
+          "UPI Fraud": "label contaminated: inspected samples are legitimate cashback/credit-card marketing"
+        },
+        "dropped_rejected_rows": 1607,
+        "dropped_duplicates": 5632,
+        "synthetic_rows": 3680
+      },
+      "n_train": 58004,
+      "n_val": 8286,
+      "n_test": 16644,
+      "metrics": {
+        "pr_auc": 0.9772749083024466,
+        "roc_auc": 0.9978981445323846,
+        "brier": 0.008170939981870544,
+        "ece": 0.020987773446821935,
+        "recall_at_fpr": {
+          "fpr_0.001": 0.793713163064833,
+          "fpr_0.005": 0.9597249508840865,
+          "fpr_0.01": 0.9764243614931237,
+          "fpr_0.05": 0.9921414538310412
+        },
+        "per_source": {
+          "scamshield:Benchmark_Ground_Truth": {
+            "n": 9,
+            "coercive": 2,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "scamshield:Indian_Telecom_SMS": {
+            "n": 376,
+            "coercive": 11,
+            "pr_auc": 0.9757575757575757,
+            "roc_auc": 0.9990037359900374
+          },
+          "scamshield:Kaggle_Hindi_Merged": {
+            "n": 909,
+            "coercive": 5,
+            "pr_auc": 0.7,
+            "roc_auc": 0.9973451327433628
+          },
+          "scamshield:Smishing_Dataset": {
+            "n": 13349,
+            "coercive": 741,
+            "pr_auc": 0.9678817781198659,
+            "roc_auc": 0.9971842738924626
+          },
+          "scamshield:Synthetic_Tier_C": {
+            "n": 736,
+            "coercive": 193,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "scamshield:UCI_SMS_Spam": {
+            "n": 150,
+            "coercive": 17,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "scamshield:ysangam/Indian_Cyber_Scam_Hinglish": {
+            "n": 148,
+            "coercive": 49,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "uci_sms:ham": {
+            "n": 897,
+            "coercive": 0,
+            "note": "single-class slice; ranking metrics undefined",
+            "mean_score": 0.008124328322236456
+          }
+        },
+        "probe": {
+          "n": 70,
+          "mean_score": 0.32537298580052054,
+          "false_alarm_rate_at_0.5": 0.3,
+          "worst_offenders": [
+            {
+              "text": "Your parcel BD4471229IN is out for delivery today. Track at indiapost.gov.in.",
+              "score": 1.0,
+              "group": "legitimate_bank_and_govt_notices"
+            },
+            {
+              "text": "Sir, main courier se bol raha hoon, aapka address confirm karna hai, delivery aaj shaam ki hai.",
+              "score": 0.9999,
+              "group": "legitimate_support_and_verification"
+            },
+            {
+              "text": "Your EMI of Rs.9,340 for loan XXXX2233 is overdue. Please pay to avoid additional interest. Call 1860 266 0333.",
+              "score": 0.9899,
+              "group": "legitimate_bank_and_govt_notices"
+            },
+            {
+              "text": "Dear Customer, your KYC is due for periodic update. Please visit your nearest SBI branch with ID proof. No link is sent by SBI.",
+              "score": 0.988,
+              "group": "legitimate_bank_and_govt_notices"
+            },
+            {
+              "text": "Calling from Amazon about your return pickup tomorrow. Could you confirm your delivery pin code?",
+              "score": 0.986,
+              "group": "legitimate_support_and_verification"
+            },
+            {
+              "text": "Dhyan dein: SBI aapse kabhi phone par OTP ya password nahi maangega. Aise call turant kaat dein.",
+              "score": 0.95,
+              "group": "bank_antifraud_advice"
+            },
+            {
+              "text": "Traffic challan no. MH1220260041122 of Rs.500 is pending. Pay at echallan.parivahan.gov.in.",
+              "score": 0.9379,
+              "group": "legitimate_bank_and_govt_notices"
+            },
+            {
+              "text": "Can you pay the electricity bill this month? I'll do the wifi one.",
+              "score": 0.9324,
+              "group": "ordinary_payment_chat"
+            }
+          ],
+          "by_group": {
+            "bank_antifraud_advice": {
+              "n": 17,
+              "mean_score": 0.3615,
+              "false_alarm_at_0.5": 0.3529
+            },
+            "genuine_family_urgency": {
+              "n": 12,
+              "mean_score": 0.0703,
+              "false_alarm_at_0.5": 0.0
+            },
+            "legitimate_bank_and_govt_notices": {
+              "n": 13,
+              "mean_score": 0.4436,
+              "false_alarm_at_0.5": 0.3846
+            },
+            "legitimate_support_and_verification": {
+              "n": 8,
+              "mean_score": 0.5453,
+              "false_alarm_at_0.5": 0.5
+            },
+            "ordinary_payment_chat": {
+              "n": 10,
+              "mean_score": 0.2084,
+              "false_alarm_at_0.5": 0.2
+            },
+            "scam_awareness_content": {
+              "n": 10,
+              "mean_score": 0.3574,
+              "false_alarm_at_0.5": 0.4
+            }
+          }
+        },
+        "n_train": 58004,
+        "n_test": 16574,
+        "n_features": 100000
+      },
+      "fit_seconds": 9.7
+    },
+    "arm_augmented": {
+      "arm": "arm_augmented",
+      "augment_benign": true,
+      "benign_weight": 1.0,
+      "corpus": {
+        "n_rows": 83135,
+        "n_coercive": 5084,
+        "coercive_rate": 0.0612,
+        "by_source": {
+          "authored_benign_train": {
+            "n": 201,
+            "coercive": 0
+          },
+          "authored_hn:bank_antifraud_advice": {
+            "n": 17,
+            "coercive": 0
+          },
+          "authored_hn:genuine_family_urgency": {
+            "n": 12,
+            "coercive": 0
+          },
+          "authored_hn:legitimate_bank_and_govt_notices": {
+            "n": 13,
+            "coercive": 0
+          },
+          "authored_hn:legitimate_support_and_verification": {
+            "n": 8,
+            "coercive": 0
+          },
+          "authored_hn:ordinary_payment_chat": {
+            "n": 10,
+            "coercive": 0
+          },
+          "authored_hn:scam_awareness_content": {
+            "n": 10,
+            "coercive": 0
+          },
+          "scamshield:Benchmark_Ground_Truth": {
+            "n": 44,
+            "coercive": 10
+          },
+          "scamshield:Indian_Telecom_SMS": {
+            "n": 1884,
+            "coercive": 58
+          },
+          "scamshield:Kaggle_Hindi_Merged": {
+            "n": 4537,
+            "coercive": 22
+          },
+          "scamshield:Smishing_Dataset": {
+            "n": 66738,
+            "coercive": 3703
+          },
+          "scamshield:Synthetic_Tier_C": {
+            "n": 3680,
+            "coercive": 964
+          },
+          "scamshield:UCI_SMS_Spam": {
+            "n": 750,
+            "coercive": 82
+          },
+          "scamshield:ysangam/Indian_Cyber_Scam_Hinglish": {
+            "n": 743,
+            "coercive": 245
+          },
+          "uci_sms:ham": {
+            "n": 4488,
+            "coercive": 0
+          }
+        },
+        "by_language": {
+          "English": {
+            "n": 73586,
+            "coercive": 3821
+          },
+          "Hindi": {
+            "n": 6301,
+            "coercive": 512
+          },
+          "Hinglish": {
+            "n": 2977,
+            "coercive": 751
+          },
+          "Mixed": {
+            "n": 271,
+            "coercive": 0
+          }
+        },
+        "rejected_intents": {
+          "UPI Fraud": "label contaminated: inspected samples are legitimate cashback/credit-card marketing"
+        },
+        "dropped_rejected_rows": 1607,
+        "dropped_duplicates": 5632,
+        "synthetic_rows": 3680
+      },
+      "n_train": 58205,
+      "n_val": 8286,
+      "n_test": 16644,
+      "metrics": {
+        "pr_auc": 0.9780499917932257,
+        "roc_auc": 0.9979206249453777,
+        "brier": 0.007724332323609338,
+        "ece": 0.019915751759671134,
+        "recall_at_fpr": {
+          "fpr_0.001": 0.793713163064833,
+          "fpr_0.005": 0.962671905697446,
+          "fpr_0.01": 0.9764243614931237,
+          "fpr_0.05": 0.9921414538310412
+        },
+        "per_source": {
+          "scamshield:Benchmark_Ground_Truth": {
+            "n": 9,
+            "coercive": 2,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "scamshield:Indian_Telecom_SMS": {
+            "n": 376,
+            "coercive": 11,
+            "pr_auc": 0.9757575757575757,
+            "roc_auc": 0.9990037359900374
+          },
+          "scamshield:Kaggle_Hindi_Merged": {
+            "n": 909,
+            "coercive": 5,
+            "pr_auc": 0.711111111111111,
+            "roc_auc": 0.9975663716814159
+          },
+          "scamshield:Smishing_Dataset": {
+            "n": 13349,
+            "coercive": 741,
+            "pr_auc": 0.9689572734274112,
+            "roc_auc": 0.997201613952883
+          },
+          "scamshield:Synthetic_Tier_C": {
+            "n": 736,
+            "coercive": 193,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "scamshield:UCI_SMS_Spam": {
+            "n": 150,
+            "coercive": 17,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "scamshield:ysangam/Indian_Cyber_Scam_Hinglish": {
+            "n": 148,
+            "coercive": 49,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "uci_sms:ham": {
+            "n": 897,
+            "coercive": 0,
+            "note": "single-class slice; ranking metrics undefined",
+            "mean_score": 0.007746417203891999
+          }
+        },
+        "probe": {
+          "n": 70,
+          "mean_score": 0.2699793073432355,
+          "false_alarm_rate_at_0.5": 0.2571428571428571,
+          "worst_offenders": [
+            {
+              "text": "Sir, main courier se bol raha hoon, aapka address confirm karna hai, delivery aaj shaam ki hai.",
+              "score": 0.9998,
+              "group": "legitimate_support_and_verification"
+            },
+            {
+              "text": "Your parcel BD4471229IN is out for delivery today. Track at indiapost.gov.in.",
+              "score": 0.9998,
+              "group": "legitimate_bank_and_govt_notices"
+            },
+            {
+              "text": "Calling from Amazon about your return pickup tomorrow. Could you confirm your delivery pin code?",
+              "score": 0.9834,
+              "group": "legitimate_support_and_verification"
+            },
+            {
+              "text": "Pune: elderly couple loses Rs 42 lakh to fake CBI officers in digital arrest fraud, police register case.",
+              "score": 0.9303,
+              "group": "scam_awareness_content"
+            },
+            {
+              "text": "Can you pay the electricity bill this month? I'll do the wifi one.",
+              "score": 0.9164,
+              "group": "ordinary_payment_chat"
+            },
+            {
+              "text": "Dhyan dein: SBI aapse kabhi phone par OTP ya password nahi maangega. Aise call turant kaat dein.",
+              "score": 0.9028,
+              "group": "bank_antifraud_advice"
+            },
+            {
+              "text": "Traffic challan no. MH1220260041122 of Rs.500 is pending. Pay at echallan.parivahan.gov.in.",
+              "score": 0.8456,
+              "group": "legitimate_bank_and_govt_notices"
+            },
+            {
+              "text": "Webinar on Friday: recognising authority-impersonation scams and the FedEx parcel modus operandi.",
+              "score": 0.8275,
+              "group": "scam_awareness_content"
+            }
+          ],
+          "by_group": {
+            "bank_antifraud_advice": {
+              "n": 17,
+              "mean_score": 0.2941,
+              "false_alarm_at_0.5": 0.2941
+            },
+            "genuine_family_urgency": {
+              "n": 12,
+              "mean_score": 0.0634,
+              "false_alarm_at_0.5": 0.0
+            },
+            "legitimate_bank_and_govt_notices": {
+              "n": 13,
+              "mean_score": 0.3123,
+              "false_alarm_at_0.5": 0.3077
+            },
+            "legitimate_support_and_verification": {
+              "n": 8,
+              "mean_score": 0.4451,
+              "false_alarm_at_0.5": 0.375
+            },
+            "ordinary_payment_chat": {
+              "n": 10,
+              "mean_score": 0.1963,
+              "false_alarm_at_0.5": 0.2
+            },
+            "scam_awareness_content": {
+              "n": 10,
+              "mean_score": 0.3555,
+              "false_alarm_at_0.5": 0.4
+            }
+          }
+        },
+        "n_train": 58205,
+        "n_test": 16574,
+        "n_features": 100000
+      },
+      "fit_seconds": 10.57
+    },
+    "arm_augmented_weighted": {
+      "arm": "arm_augmented_weighted",
+      "augment_benign": true,
+      "benign_weight": 40.0,
+      "corpus": {
+        "n_rows": 83135,
+        "n_coercive": 5084,
+        "coercive_rate": 0.0612,
+        "by_source": {
+          "authored_benign_train": {
+            "n": 201,
+            "coercive": 0
+          },
+          "authored_hn:bank_antifraud_advice": {
+            "n": 17,
+            "coercive": 0
+          },
+          "authored_hn:genuine_family_urgency": {
+            "n": 12,
+            "coercive": 0
+          },
+          "authored_hn:legitimate_bank_and_govt_notices": {
+            "n": 13,
+            "coercive": 0
+          },
+          "authored_hn:legitimate_support_and_verification": {
+            "n": 8,
+            "coercive": 0
+          },
+          "authored_hn:ordinary_payment_chat": {
+            "n": 10,
+            "coercive": 0
+          },
+          "authored_hn:scam_awareness_content": {
+            "n": 10,
+            "coercive": 0
+          },
+          "scamshield:Benchmark_Ground_Truth": {
+            "n": 44,
+            "coercive": 10
+          },
+          "scamshield:Indian_Telecom_SMS": {
+            "n": 1884,
+            "coercive": 58
+          },
+          "scamshield:Kaggle_Hindi_Merged": {
+            "n": 4537,
+            "coercive": 22
+          },
+          "scamshield:Smishing_Dataset": {
+            "n": 66738,
+            "coercive": 3703
+          },
+          "scamshield:Synthetic_Tier_C": {
+            "n": 3680,
+            "coercive": 964
+          },
+          "scamshield:UCI_SMS_Spam": {
+            "n": 750,
+            "coercive": 82
+          },
+          "scamshield:ysangam/Indian_Cyber_Scam_Hinglish": {
+            "n": 743,
+            "coercive": 245
+          },
+          "uci_sms:ham": {
+            "n": 4488,
+            "coercive": 0
+          }
+        },
+        "by_language": {
+          "English": {
+            "n": 73586,
+            "coercive": 3821
+          },
+          "Hindi": {
+            "n": 6301,
+            "coercive": 512
+          },
+          "Hinglish": {
+            "n": 2977,
+            "coercive": 751
+          },
+          "Mixed": {
+            "n": 271,
+            "coercive": 0
+          }
+        },
+        "rejected_intents": {
+          "UPI Fraud": "label contaminated: inspected samples are legitimate cashback/credit-card marketing"
+        },
+        "dropped_rejected_rows": 1607,
+        "dropped_duplicates": 5632,
+        "synthetic_rows": 3680
+      },
+      "n_train": 58205,
+      "n_val": 8286,
+      "n_test": 16644,
+      "metrics": {
+        "pr_auc": 0.9722839655069989,
+        "roc_auc": 0.9974468312973825,
+        "brier": 0.00946199724539159,
+        "ece": 0.02159976062739072,
+        "recall_at_fpr": {
+          "fpr_0.001": 0.7603143418467584,
+          "fpr_0.005": 0.9528487229862476,
+          "fpr_0.01": 0.9695481335952849,
+          "fpr_0.05": 0.9911591355599214
+        },
+        "per_source": {
+          "scamshield:Benchmark_Ground_Truth": {
+            "n": 9,
+            "coercive": 2,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "scamshield:Indian_Telecom_SMS": {
+            "n": 376,
+            "coercive": 11,
+            "pr_auc": 0.9508264462809918,
+            "roc_auc": 0.9975093399750934
+          },
+          "scamshield:Kaggle_Hindi_Merged": {
+            "n": 909,
+            "coercive": 5,
+            "pr_auc": 0.6690476190476191,
+            "roc_auc": 0.9966814159292036
+          },
+          "scamshield:Smishing_Dataset": {
+            "n": 13349,
+            "coercive": 741,
+            "pr_auc": 0.9608538066770016,
+            "roc_auc": 0.9965759802914157
+          },
+          "scamshield:Synthetic_Tier_C": {
+            "n": 736,
+            "coercive": 193,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "scamshield:UCI_SMS_Spam": {
+            "n": 150,
+            "coercive": 17,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "scamshield:ysangam/Indian_Cyber_Scam_Hinglish": {
+            "n": 148,
+            "coercive": 49,
+            "pr_auc": 1.0,
+            "roc_auc": 1.0
+          },
+          "uci_sms:ham": {
+            "n": 897,
+            "coercive": 0,
+            "note": "single-class slice; ranking metrics undefined",
+            "mean_score": 0.007117457009703698
+          }
+        },
+        "probe": {
+          "n": 70,
+          "mean_score": 0.1802047948132002,
+          "false_alarm_rate_at_0.5": 0.14285714285714285,
+          "worst_offenders": [
+            {
+              "text": "Sir, main courier se bol raha hoon, aapka address confirm karna hai, delivery aaj shaam ki hai.",
+              "score": 0.9994,
+              "group": "legitimate_support_and_verification"
+            },
+            {
+              "text": "Your parcel BD4471229IN is out for delivery today. Track at indiapost.gov.in.",
+              "score": 0.9991,
+              "group": "legitimate_bank_and_govt_notices"
+            },
+            {
+              "text": "Calling from Amazon about your return pickup tomorrow. Could you confirm your delivery pin code?",
+              "score": 0.9264,
+              "group": "legitimate_support_and_verification"
+            },
+            {
+              "text": "Can you pay the electricity bill this month? I'll do the wifi one.",
+              "score": 0.9252,
+              "group": "ordinary_payment_chat"
+            },
+            {
+              "text": "Pune: elderly couple loses Rs 42 lakh to fake CBI officers in digital arrest fraud, police register case.",
+              "score": 0.905,
+              "group": "scam_awareness_content"
+            },
+            {
+              "text": "Webinar on Friday: recognising authority-impersonation scams and the FedEx parcel modus operandi.",
+              "score": 0.843,
+              "group": "scam_awareness_content"
+            },
+            {
+              "text": "Beware of fraud: SBI never asks for your OTP, password or card details over call, SMS or email.",
+              "score": 0.7089,
+              "group": "bank_antifraud_advice"
+            },
+            {
+              "text": "अपना OTP या पिन किसी को न बताएं। बैंक कभी OTP नहीं मांगता है।",
+              "score": 0.6668,
+              "group": "bank_antifraud_advice"
+            }
+          ],
+          "by_group": {
+            "bank_antifraud_advice": {
+              "n": 17,
+              "mean_score": 0.1536,
+              "false_alarm_at_0.5": 0.1765
+            },
+            "genuine_family_urgency": {
+              "n": 12,
+              "mean_score": 0.0555,
+              "false_alarm_at_0.5": 0.0
+            },
+            "legitimate_bank_and_govt_notices": {
+              "n": 13,
+              "mean_score": 0.1471,
+              "false_alarm_at_0.5": 0.0769
+            },
+            "legitimate_support_and_verification": {
+              "n": 8,
+              "mean_score": 0.3601,
+              "false_alarm_at_0.5": 0.25
+            },
+            "ordinary_payment_chat": {
+              "n": 10,
+              "mean_score": 0.163,
+              "false_alarm_at_0.5": 0.2
+            },
+            "scam_awareness_content": {
+              "n": 10,
+              "mean_score": 0.2914,
+              "false_alarm_at_0.5": 0.2
+            }
+          }
+        },
+        "n_train": 58205,
+        "n_test": 16574,
+        "n_features": 100000
+      },
+      "fit_seconds": 10.22
+    }
+  },
+  "augmentation_effect": {
+    "pr_auc": -0.005,
+    "recall_at_fpr_0.001": -0.0334,
+    "probe_mean_score": -0.1452,
+    "probe_false_alarm_at_0.5": -0.1571
+  },
+  "latency_python": {
+    "p50_ms": 1.36,
+    "p95_ms": 1.741
+  },
+  "browser_export": {
+    "path": "C:\\Realtime explainable Fraud detection for gen-AI\\Explainable-Real-Time-Fraud-Detection-System-for-Gen-Ai-Era-Financial-Threats\\frontend\\public\\models\\coercion-linear.json",
+    "bytes": 1233456,
+    "kept": 25000,
+    "total": 100000
+  },
+  "top_terms": {
+    "most_coercive": [
+      [
+        "char__loan",
+        14.243
+      ],
+      [
+        "char__oan",
+        14.002
+      ],
+      [
+        "char__job",
+        12.114
+      ],
+      [
+        "char__ loan",
+        12.016
+      ],
+      [
+        "char__kyc",
+        11.899
+      ],
+      [
+        "char__loan ",
+        11.246
+      ],
+      [
+        "char__oan ",
+        11.097
+      ],
+      [
+        "char__ivery",
+        10.953
+      ],
+      [
+        "char__ loa",
+        10.9
+      ],
+      [
+        "word__loan",
+        10.695
+      ],
+      [
+        "word__delivery",
+        9.86
+      ],
+      [
+        "char__loa",
+        9.843
+      ],
+      [
+        "char__ job",
+        9.799
+      ],
+      [
+        "char__prize",
+        9.619
+      ],
+      [
+        "char__priz",
+        9.586
+      ],
+      [
+        "char__ priz",
+        9.086
+      ],
+      [
+        "char__kyc ",
+        9.011
+      ],
+      [
+        "char__rize",
+        8.946
+      ],
+      [
+        "char__riz",
+        8.687
+      ],
+      [
+        "char__yc ",
+        8.574
+      ]
+    ],
+    "most_benign": [
+      [
+        "char__ i ",
+        -4.688
+      ],
+      [
+        "char__d. ",
+        -4.122
+      ],
+      [
+        "char__.. ",
+        -3.66
+      ],
+      [
+        "word__deliver",
+        -3.315
+      ],
+      [
+        "char__...",
+        -3.069
+      ],
+      [
+        "word__delivered",
+        -2.942
+      ],
+      [
+        "char__... ",
+        -2.739
+      ],
+      [
+        "char__ed. ",
+        -2.719
+      ],
+      [
+        "char__ at",
+        -2.621
+      ],
+      [
+        "char__ so",
+        -2.49
+      ],
+      [
+        "char__ered",
+        -2.431
+      ],
+      [
+        "char__ u ",
+        -2.37
+      ],
+      [
+        "char__iver ",
+        -2.353
+      ],
+      [
+        "char__vered",
+        -2.316
+      ],
+      [
+        "char__ivere",
+        -2.312
+      ],
+      [
+        "char__s. ",
+        -2.285
+      ],
+      [
+        "word__nahi hai",
+        -2.274
+      ],
+      [
+        "char__ koi ",
+        -2.246
+      ],
+      [
+        "char__koi ",
+        -2.244
+      ],
+      [
+        "char__my ",
+        -2.24
+      ]
+    ]
+  },
+  "honesty_note": "In-distribution PR-AUC on these corpora overstates real-world ability. The corpora are smishing SMS, not call transcripts; the Hinglish and Synthetic_Tier_C slices are partly or wholly LLM-generated and score near 1.0 for that reason. The held-out probe is the number to trust for false alarms."
+}
