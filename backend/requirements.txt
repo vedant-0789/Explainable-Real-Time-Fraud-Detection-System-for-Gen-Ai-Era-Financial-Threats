@@ -1,19 +1,41 @@
-fastapi>=0.115
-uvicorn[standard]>=0.34
-pydantic>=2.9
-pydantic-settings>=2.5
-SQLAlchemy>=2.0
-passlib[bcrypt]>=1.7.4
-PyJWT>=2.10.1
-python-multipart>=0.0.9
-joblib>=1.4
-numpy>=2.0
-pandas>=2.2
-scikit-learn>=1.5
-xgboost>=2.1
-lightgbm>=4.5
-shap>=0.46
-scipy>=1.14
-pyarrow>=17
-httpx>=0.27
-pytest>=8.3
+# Pinned exactly, not floors.
+#
+# models/*.joblib is a pickle of fitted scikit-learn and xgboost objects. A
+# pickle carries no copy of the library that made it: it names classes and
+# restores attributes, so unpickling against a different version either raises
+# InconsistentVersionWarning and keeps going with attributes the new class does
+# not expect, or fails outright. Either way the failure appears at the first
+# scored payment, not at build time -- the deploy looks healthy and then 500s
+# in front of whoever is watching.
+#
+# With ">=" floors, a free-tier host resolves the newest release at build time,
+# so the deployed stack drifts away from the one the models were fitted on with
+# no change to our code. These are the versions every number in results/ was
+# produced with. Regenerate with:
+#   pip freeze
+# after retraining, and re-run the test suite before deploying.
+
+# --- web ---
+fastapi==0.166.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+SQLAlchemy==2.1.10
+passlib[bcrypt]==1.9.6
+PyJWT==2.15.1
+python-multipart==0.0.34
+httpx==0.29.0
+
+# --- model stack: these are the ones that must match the pickles ---
+joblib==1.6.0
+numpy==2.5.5
+scipy==1.18.1
+pandas==3.1.2
+scikit-learn==1.10.0
+xgboost==3.4.1
+lightgbm==4.7.0
+shap==0.54.1
+pyarrow==26.0.1
+
+# --- tests (installed in CI; harmless in the image) ---
+pytest==9.2.0
