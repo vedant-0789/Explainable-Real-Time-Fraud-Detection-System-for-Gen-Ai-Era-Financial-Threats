@@ -1,0 +1,42 @@
+{
+  "runs": [
+    {
+      "concurrency": 1,
+      "requests": 150,
+      "ok": 150,
+      "non_200": [],
+      "wall_seconds": 20.99,
+      "throughput_rps": 7.1,
+      "p50_ms": 137.15,
+      "p95_ms": 168.19,
+      "p99_ms": 233.1,
+      "max_ms": 241.27
+    },
+    {
+      "concurrency": 4,
+      "requests": 150,
+      "ok": 150,
+      "non_200": [],
+      "wall_seconds": 23.4,
+      "throughput_rps": 6.4,
+      "p50_ms": 609.1,
+      "p95_ms": 816.84,
+      "p99_ms": 922.96,
+      "max_ms": 986.27
+    },
+    {
+      "concurrency": 16,
+      "requests": 150,
+      "ok": 150,
+      "non_200": [],
+      "wall_seconds": 31.14,
+      "throughput_rps": 4.8,
+      "p50_ms": 2989.12,
+      "p95_ms": 4863.1,
+      "p99_ms": 5572.62,
+      "max_ms": 6194.55
+    }
+  ],
+  "what_this_includes": "Full request path: HTTP, auth, JSON, SQLAlchemy, feature build, model, SHAP, policy, counterfactual, audit-chain write, response.",
+  "what_this_is_not": "A capacity claim. One uvicorn worker, SQLite, client on the same machine over loopback. The p95 shows the demo is responsive and the curve is sane under contention, nothing more."
+}
