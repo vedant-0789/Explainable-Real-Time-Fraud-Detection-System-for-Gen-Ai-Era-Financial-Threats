@@ -181,7 +181,7 @@ export function CallShield() {
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="e.g. Main bank se bol raha hoon, aapka account block ho jayega, turant OTP bataiye…"
-            className="w-full rounded border border-border bg-canvas px-3 py-2 text-sm leading-relaxed"
+            className="w-full rounded border border-border-strong bg-canvas px-3 py-2 text-sm leading-relaxed"
           />
           {micError && <p className="mt-2 text-xs text-risk-medium">{micError}</p>}
           <div className="mt-2 flex items-center justify-between text-2xs text-ink-3">

@@ -248,7 +248,7 @@ export function CaseDetail() {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="e.g. called customer on registered number, confirmed she was on a call with 'CBI' for 20 minutes"
-                  className="w-full rounded border border-border bg-canvas px-2.5 py-1.5 text-xs"
+                  className="w-full rounded border border-border-strong bg-canvas px-2.5 py-1.5 text-xs"
                 />
                 <div className="mt-3 flex flex-wrap gap-2">
                   <button type="button" className="btn-ghost" disabled={busy} onClick={() => act('hold')}>

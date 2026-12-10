@@ -10,6 +10,11 @@
   --surface: 255 255 255;
   --surface-2: 244 244 242;
   --border: 227 227 223;
+  /* Decorative dividers may sit below 3:1 (WCAG 1.4.11 exempts purely
+     decorative boundaries), but the edge of an INPUT is how you find the
+     input. Form controls use --border-strong, which is checked at 3:1 by
+     scripts/12_check_contrast.py. */
+  --border-strong: 138 140 136;
   --ink: 26 28 30;
   --ink-2: 92 97 102;
   --ink-3: 139 145 150;
@@ -26,6 +31,7 @@
   --surface: 23 25 28;
   --surface-2: 31 34 38;
   --border: 43 47 52;
+  --border-strong: 104 110 116;
   --ink: 236 238 240;
   --ink-2: 160 166 172;
   --ink-3: 112 119 125;

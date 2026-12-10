@@ -73,7 +73,7 @@ export function Console() {
               id="f-band"
               value={band}
               onChange={(e) => setBand(e.target.value)}
-              className="rounded border border-border bg-canvas px-2 py-1 text-xs"
+              className="rounded border border-border-strong bg-canvas px-2 py-1 text-xs"
             >
               <option value="">All risk bands</option>
               {['low', 'medium', 'high', 'critical'].map((b) => (
@@ -89,7 +89,7 @@ export function Console() {
               id="f-action"
               value={action}
               onChange={(e) => setAction(e.target.value)}
-              className="rounded border border-border bg-canvas px-2 py-1 text-xs"
+              className="rounded border border-border-strong bg-canvas px-2 py-1 text-xs"
             >
               <option value="">All actions</option>
               {['approve', 'verify', 'hold', 'block'].map((a) => (

@@ -110,7 +110,7 @@ export function PhoneView() {
                   max={500000}
                   value={amount}
                   onChange={(e) => setAmount(Math.max(1, Number(e.target.value) || 0))}
-                  className="num w-full rounded border border-border bg-canvas px-2.5 py-2 text-lg"
+                  className="num w-full rounded border border-border-strong bg-canvas px-2.5 py-2 text-lg"
                 />
                 <p className="mt-1 text-2xs text-ink-3">{formatINR(amount)}</p>
               </div>
@@ -122,7 +122,7 @@ export function PhoneView() {
                   id="payee"
                   value={payee}
                   onChange={(e) => setPayee(e.target.value)}
-                  className="num w-full rounded border border-border bg-canvas px-2.5 py-1.5 text-sm"
+                  className="num w-full rounded border border-border-strong bg-canvas px-2.5 py-1.5 text-sm"
                 />
               </div>
               <fieldset>

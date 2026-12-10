@@ -108,3 +108,43 @@ protect real money"** sits above the app chrome on every screen, and every
 simulated record carries a `SIMULATED` pill. This is a deliberate design
 constraint, not a footer: the product shows blocked payments and frozen
 accounts, and it must never be mistakable for a live banking system.
+
+---
+
+## Accessibility: checked, not claimed
+
+`scripts/12_check_contrast.py` parses the tokens out of `frontend/src/index.css`
+and computes WCAG contrast ratios for 19 foreground/background pairs in both
+themes. All 38 pass. Run it after touching any colour:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\12_check_contrast.py
+```
+
+It found a real failure. `--border` sits at 1.24:1 in light and 1.42:1 in dark,
+which is correct for a divider between cards — WCAG 1.4.11 exempts purely
+decorative boundaries — but those same token was also the edge of every text
+input, and the edge of an input is how a user finds the input. Rather than
+relax the check or quietly drop the claim, we added `--border-strong`
+(3.28:1 light, 3.39:1 dark) and applied it to form controls. Dividers keep the
+quieter border, because a financial console full of hard lines is harder to
+read, not easier.
+
+Also committed to, and checked by hand rather than by script:
+
+- **Risk is never communicated by colour alone.** Every pill carries a word, so
+  the interface survives greyscale and colour-blindness.
+- **Every data surface handles loading, empty and error.** `<Async>` makes the
+  empty state a required argument, so a screen cannot ship without one.
+- `prefers-reduced-motion` is respected; the simulator reveals the whole
+  transcript at once instead of animating it.
+- Tables carry captions and scoped headers; the risk meter is a `role="meter"`
+  with its value exposed.
+- Icon-only controls carry `aria-label`, and the theme toggle announces the
+  theme it switches *to*.
+
+### Known gaps
+
+No screen-reader testing with an actual screen reader, and no keyboard-only
+run-through of the full case workflow. Both are asserted from the markup
+rather than observed, which is weaker evidence than the contrast numbers above.
