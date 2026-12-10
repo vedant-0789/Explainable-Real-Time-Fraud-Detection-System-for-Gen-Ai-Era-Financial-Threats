@@ -1,8 +1,8 @@
 {
   "name": "AegisX fused scam-payment risk model",
   "version": "0.1.0",
-  "git_revision": "d84dc2f",
-  "created_utc": "2026-12-10T15:30:59Z",
+  "git_revision": "3e4f1c3",
+  "created_utc": "2026-12-10T19:14:16Z",
   "intended_use": "RESEARCH PROTOTYPE ONLY. Scores a pre-authorisation payment for authorised-push-payment scam risk, using payment behaviour plus a privacy-preserving conversation envelope. It must not be used to authorise or block real money.",
   "out_of_scope": [
     "card-not-present or merchant fraud (different mechanism entirely)",
@@ -10,6 +10,9 @@
     "deciding on a customer without human review"
   ],
   "algorithm": "XGBoost gradient boosting, 600 trees, depth 5",
+  "tau_minutes": 150.0,
+  "tau_selected_by": "validation sweep in scripts/04_experiments.py, seed 0, frozen before touching the test split",
+  "n_features": 40,
   "features": {
     "payment": [
       "log_amount",
@@ -102,30 +105,30 @@
     "n_test": 78506,
     "n_test_scams": 187,
     "metrics": {
-      "pr_auc": 0.7363295095719848,
-      "roc_auc": 0.9951257892017515,
-      "ece": 0.007494731725536418,
+      "pr_auc": 0.7563146884041918,
+      "roc_auc": 0.9953504292365796,
+      "ece": 0.007002775018188072,
       "base_rate": 0.0023819835426591596,
-      "recall_at_fpr_0.0001": 0.5989304812834224,
-      "recall_at_fpr_0.001": 0.7005347593582888,
-      "recall_at_fpr_0.005": 0.7914438502673797,
-      "recall_at_fpr_0.01": 0.839572192513369,
-      "precision_at_100": 0.98,
-      "precision_at_500": 0.292,
-      "precision_at_1000": 0.157
+      "recall_at_fpr_0.0001": 0.6042780748663101,
+      "recall_at_fpr_0.001": 0.7272727272727273,
+      "recall_at_fpr_0.005": 0.8021390374331551,
+      "recall_at_fpr_0.01": 0.8342245989304813,
+      "precision_at_100": 1.0,
+      "precision_at_500": 0.296,
+      "precision_at_1000": 0.16
     },
     "pr_auc_bootstrap_ci95": {
-      "mean": 0.7357756800682604,
-      "lo": 0.6746711350410067,
-      "hi": 0.787733163030972,
+      "mean": 0.756309132519912,
+      "lo": 0.6985320091715623,
+      "hi": 0.8071022368852023,
       "n_boot": 600
     }
   },
   "latency_ms": {
-    "p50": 2.298,
-    "p95": 3.431
+    "p50": 2.178,
+    "p95": 2.354
   },
-  "fit_seconds": 11.75,
+  "fit_seconds": 7.52,
   "known_limitations": [
     "Trained on simulated linkage; absolute numbers do not transfer to a real bank.",
     "The conversation detector is a linear n-gram model on SMS-style text, evaluated on corpora that are partly LLM-generated.",

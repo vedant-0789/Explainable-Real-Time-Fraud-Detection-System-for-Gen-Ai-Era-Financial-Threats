@@ -57,8 +57,8 @@ that matter, and all of them are visible in the app under **Model & research**.
 
 | Finding | Measurement |
 | --- | --- |
-| **Our fusion is not reliably better than simply stacking the two scores.** Against late fusion the gain is **+0.0048 PR-AUC, 95% CI −0.0033 to +0.0133, p = 0.23**. It beats every other baseline with p < 0.0001, but not that one. | 5 seeds, paired bootstrap on identical test rows, Holm–Bonferroni corrected (`scripts/04_experiments.py`). |
-| **Sending less to the bank costs almost nothing.** The minimal envelope — score, tactic labels, timing — reaches **0.7449** PR-AUC; disclosing every tactic in the window reaches **0.7436**, which is *lower*. The privacy-preserving design is not a sacrifice we are asking anyone to make. | RQ-c, 5 seeds. |
+| **Our fusion is not reliably better than gated fusion.** The gain over it is **+0.0049 PR-AUC, 95% CI −0.0057 to +0.0155, p = 0.37**. Feature-level fusion beats every other baseline at p < 0.0001 — including late fusion, at +0.0404 — but against a gate that weights the two channels it is within noise. | 5 seeds, paired bootstrap on identical test rows, Holm–Bonferroni corrected (`scripts/04_experiments.py`). |
+| **Sending less to the bank costs almost nothing.** The minimal envelope — score, tactic labels, timing — reaches **0.7164** PR-AUC; disclosing every tactic in the window reaches **0.7147**, which is *lower*. The privacy-preserving design is not a sacrifice we are asking anyone to make. | RQ-c, 5 seeds. |
 | **A reworded scam gets through. Every time.** Hand-written paraphrases that keep the coercive intent but change the vocabulary evade **4 of the 4** messages the model had caught, and the tactic rules fall from **11/12 to 2/12**. Both layers key on different surfaces, but both key on *surface*. | Evasion rate **100%**, mean score drop **0.334** (`scripts/13_paraphrase_robustness.py`). A lower bound: the paraphrases are hand-written, so an attacker optimising against the model with feedback would do better. |
 | **The detector was trained on SMS; the headline scam is a call.** `"Please share your OTP"` scores **0.073**. `"Transfer your balance to this safe account"` scores **0.005**. | PR-AUC **0.97** on its own SMS fold, **0.65** on call turns. Catches 4 of 20. |
 | **Public scam labels encode topic, not coercion.** ScamShield marks 19,439 telemarketing rows as scams and its `UPI Fraud` intent contains legitimate cashback marketing. We derived our own `coercion` label and discarded theirs. | Held-out probe of 70 hand-written hard negatives: false alarms cut 30% → 17% by weighted benign augmentation. |
@@ -191,16 +191,16 @@ legacy/        the v0 prototype, kept as a named baseline
 
 Not everything here is negative, and the policy table is the part worth
 defending. At the cost-sensitive operating point, feature fusion stops
-**78.8%** of scam value while holding **3.70** genuine payments per thousand.
-The payment-only XGBoost model stops **72.8%** while holding **12.70** — so
+**75.5%** of scam value while holding **2.07** genuine payments per thousand.
+The payment-only XGBoost model stops **67.8%** while holding **8.90** — so
 fusion stops more and causes roughly **a third** as much friction. That
 combination, not the PR-AUC, is the argument for reading the conversation at
 all: a fraud control that stops more and annoys fewer customers is the only
 kind a bank will actually switch on.
 
 RQ-b says the benefit degrades gracefully rather than collapsing: PR-AUC runs
-**0.246** at zero handset coverage to **0.745** at full coverage, passing
-**0.367** at 25%. No bank gets full coverage on day one, so the slope matters
+**0.271** at zero handset coverage to **0.716** at full coverage, passing
+**0.379** at 25%. No bank gets full coverage on day one, so the slope matters
 more than the ceiling.
 
 ## What this means for the claim

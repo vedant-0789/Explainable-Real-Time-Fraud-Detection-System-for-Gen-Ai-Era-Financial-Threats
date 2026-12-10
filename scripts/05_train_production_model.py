@@ -103,6 +103,17 @@ def main() -> int:
             "deciding on a customer without human review",
         ],
         "algorithm": "XGBoost gradient boosting, 600 trees, depth 5",
+        # tau is THE hyperparameter of this model -- it sets how fast
+        # conversation evidence decays, and it is the one number an examiner
+        # will ask how we chose. A card that omits it cannot be checked
+        # against the model it claims to describe, which is exactly how the
+        # served model and the recorded experiment silently disagreed once.
+        "tau_minutes": tau,
+        "tau_selected_by": (
+            "validation sweep in scripts/04_experiments.py, seed 0, frozen "
+            "before touching the test split"
+        ),
+        "n_features": len(cols),
         "features": {"payment": list(PAYMENT_FEATURES),
                      "conversation": list(CONVERSATION_FEATURES)},
         "training_data": (

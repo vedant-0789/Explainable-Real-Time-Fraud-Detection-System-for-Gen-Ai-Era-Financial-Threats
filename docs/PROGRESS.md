@@ -93,9 +93,15 @@ Everything below was produced by a script in `scripts/` and read from
 
 ### Finished this session
 
-- 5-seed experiment grid (96 min). Fitted τ = 15 min, served model retrained
-  with it (PR-AUC 0.7363, slightly below the 0.7548 the arbitrary fallback
-  gave — kept, because τ was chosen on validation).
+- 5-seed experiment grid (96 min). Fitted τ = **150 min**, served model
+  retrained with it: PR-AUC **0.7563**.
+
+  Corrected after the fact. The grid rewrote `results/experiments.json` six
+  minutes after an intermediate copy had already been read, so the model was
+  first trained with τ = 15 while every other artefact recorded 150. Caught
+  by comparing the deployed API against the file. `tests/
+  test_artifact_consistency.py` now fails the build if the served model and
+  the experiment that chose its settings disagree.
 - RQ-b observability, RQ-c privacy, cost policy, paired significance with
   Holm correction — all six paper tables generated.
 - RQ-d paraphrase robustness: **100% evasion**, the most damaging result here.
@@ -110,11 +116,11 @@ Recorded here so they are not lost between the README and the paper.
 
 | Result | Number |
 | --- | --- |
-| vs late fusion | +0.0048 PR-AUC, p = 0.23 — **not significant** |
+| vs gated fusion | +0.0049 PR-AUC, p = 0.37 — **not significant** |
 | Paraphrase evasion | **100%** (4 of 4 caught messages evaded) |
 | Tactic rules under paraphrase | 11/12 → 2/12 |
 | SMS → call transfer gap | 0.97 → 0.65 PR-AUC |
-| Fitted τ vs fallback on test | 0.7363 vs 0.7548 |
+| Policy, ours vs payment-only | 75.5% @ 2.07 holds/1000 vs 67.8% @ 8.90 |
 
 ### Not done
 

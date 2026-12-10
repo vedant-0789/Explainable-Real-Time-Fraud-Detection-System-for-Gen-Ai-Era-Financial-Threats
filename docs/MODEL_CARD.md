@@ -1,6 +1,6 @@
 # Model card -- AegisX fused scam-payment risk model
 
-**Version** 0.1.0 · **Git** `d84dc2f` · **Created** 2026-12-10T15:30:59Z
+**Version** 0.1.0 · **Git** `3e4f1c3` · **Created** 2026-12-10T19:14:16Z
 
 > **RESEARCH PROTOTYPE.** This model must not be used to authorise or block real money.
 
@@ -24,15 +24,15 @@ Protocol: temporal 60/20/20; trained on train+val, scored once on test
 
 | metric | value |
 |---|---|
-| pr_auc | 0.7363 |
-| roc_auc | 0.9951 |
+| pr_auc | 0.7563 |
+| roc_auc | 0.9954 |
 | base_rate | 0.0024 |
-| recall_at_fpr_0.001 | 0.7005 |
-| recall_at_fpr_0.01 | 0.8396 |
-| ece | 0.0075 |
-| PR-AUC 95% CI | 0.6747 – 0.7877 |
+| recall_at_fpr_0.001 | 0.7273 |
+| recall_at_fpr_0.01 | 0.8342 |
+| ece | 0.0070 |
+| PR-AUC 95% CI | 0.6985 – 0.8071 |
 | test rows / scams | 78,506 / 187 |
-| latency p50 / p95 (ms) | 2.298 / 3.431 |
+| latency p50 / p95 (ms) | 2.178 / 2.354 |
 
 ## Known limitations
 - Trained on simulated linkage; absolute numbers do not transfer to a real bank.
