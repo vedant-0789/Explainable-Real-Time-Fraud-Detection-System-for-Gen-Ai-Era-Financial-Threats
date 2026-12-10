@@ -12,3 +12,11 @@ data/processed/*
 models/*.joblib
 models/*.onnx
 .env
+
+# Paper build artefacts
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.pdf

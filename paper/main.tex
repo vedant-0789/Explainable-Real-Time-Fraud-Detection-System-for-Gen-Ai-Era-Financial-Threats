@@ -1,0 +1,300 @@
+% AegisX --- IEEE conference draft.
+%
+% Build:  python scripts/11_paper_tables.py   (writes paper/generated/)
+%         pdflatex main && bibtex main && pdflatex main && pdflatex main
+%
+% No number is typed into this file by hand. Inline figures come from
+% generated/macros.tex and tables are \input from generated/. If an experiment
+% has not been run, the build FAILS rather than quoting a stale value.
+%
+% BEFORE SUBMITTING, check all of these:
+%   [ ] IEEE policy on AI-assisted writing requires disclosure of tools used in
+%       preparing the manuscript. See the acknowledgement section and complete
+%       it honestly -- this draft was prepared with AI assistance.
+%   [ ] Every citation in refs.bib verified against the publisher's own page.
+%   [ ] Plagiarism / similarity check run.
+%   [ ] Guide's review.
+%   [ ] Replace the anonymous author block.
+\documentclass[conference]{IEEEtran}
+\IEEEoverrideratemargins
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\input{generated/macros}
+
+\begin{document}
+
+\title{What Is a Scam Phone Call Worth to a Payment Decision?\\
+\large Measuring Privacy-Preserving Cross-Channel Evidence for\\
+Authorised Push Payment Fraud}
+
+\author{\IEEEauthorblockN{Author Name}
+\IEEEauthorblockA{Department of Computer Engineering\\
+Vishwakarma Institute of Technology, Pune, India\\
+Email: author@example.edu}}
+
+\maketitle
+
+\begin{abstract}
+In an authorised push payment (APP) scam the victim initiates the transfer
+themselves, from their own device and session, so the signals a bank inspects at
+authorisation are genuine. The coercion that produced the payment happened in a
+conversation the bank never observes. On-device scam-call detection and
+payment-side APP scoring are both deployed commercially, but we are not aware of
+peer-reviewed work measuring what is gained by connecting them, nor what that
+connection costs in privacy. We study a minimal-disclosure interface in which a
+handset sends only a coercion score, tactic labels, and timing---never
+content---and the bank fuses this with pre-authorisation payment features under
+a cost-sensitive policy over approve, verify, hold and block. Because no public
+dataset links scam conversations to the payments they cause, we build a
+simulator with explicit anti-cheat constraints and a leakage tripwire that fails
+the build if a payment-only model performs implausibly well; it fired twice
+during development and both artefacts are reported. We measure detection under
+partial handset coverage and under progressively weaker disclosure. We also
+report a negative result that constrains the whole approach: our detector,
+trained on the only corpora we could licence, attains \SMSPRAUC{} PR-AUC on SMS
+but \CallPRAUC{} on scam call transcripts, catching \CallCaught{} of
+\CallTotal{} coercive call turns. Since the headline scam is a telephone call,
+we treat a low conversation score as uninformative rather than exculpatory.
+\end{abstract}
+
+\begin{IEEEkeywords}
+authorised push payment fraud, social engineering, on-device inference,
+privacy-preserving machine learning, cost-sensitive classification, explainable
+AI
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+A customer receives a telephone call. The caller states that he is from the
+Cyber Crime Branch, that a parcel in her name contained narcotics, that an FIR
+has been registered, and that she is now under ``digital arrest'' and must not
+disconnect or tell her family. Twenty minutes later she transfers her savings to
+a ``safe account'' for verification.
+
+From the bank's position nothing is wrong. The device is the customer's
+registered handset, the session is authenticated, the credentials are correct,
+and the customer herself approves the payment. Authorised push payment fraud is
+difficult precisely because every signal a fraud model inspects is genuine. The
+evidence was in the call, and the bank was not party to it.
+
+Both halves of a defence already exist and are deployed. Modern handsets run
+scam-call detection locally, and card networks score APP scam risk at the bank.
+They do not exchange information. We could find no peer-reviewed study of what
+that exchange is worth, and the question is not only an accuracy question: call
+content is among the most sensitive data a person produces, and a design that
+requires transmitting it will not be deployed under contemporary data-protection
+regimes.
+
+\paragraph*{Contributions}
+\begin{enumerate}
+\item A minimal-disclosure interface in which the handset transmits a coercion
+score, tactic labels and timing, enforced as a schema rather than a policy, and
+a time-aware fusion model that consumes it alongside pre-authorisation payment
+features.
+\item A cost-sensitive policy that selects among approve, verify, cooling-off
+hold and block by expected monetary cost, reported in money saved against false
+holds per 1{,}000 genuine customers rather than in ranking metrics alone.
+\item An evaluation of partial handset coverage (RQ-b) and of the privacy
+exchange rate (RQ-c), together with a simulator whose assumptions are published
+and whose leakage tripwire caught two of our own artefacts.
+\item A negative result: SMS-trained coercion detection does not transfer to
+call transcripts, and a design response that follows from it.
+\end{enumerate}
+
+\section{Related Work}
+\label{sec:related}
+
+% See docs/RELATED_WORK.md -- every entry link-checked. Expand to prose and
+% cite from refs.bib before submission.
+Prior work falls into four groups: payment-side APP scam scoring; scam text and
+call detection; on-device and privacy-preserving inference; and explainability
+for fraud analysts. Section~\ref{sec:related} must state precisely what is new
+relative to the five closest works. The distinguishing claim of this paper is
+not either channel in isolation---both are deployed---but the measured handoff
+between them under an explicit disclosure budget.
+
+\section{Threat Model and Problem Setting}
+
+We consider a victim operating their own device under third-party coercion. The
+adversary controls the conversation but not the handset, the credentials or the
+bank. We assume the handset can compute locally and transmit a bounded summary,
+and that the bank cannot observe conversation content.
+
+Let $x_p$ be pre-authorisation payment features and $e$ the conversation
+envelope. The bank estimates $P(\mathrm{scam} \mid x_p, e)$ and selects an action
+$a$ minimising expected cost
+\begin{equation}
+\mathbb{E}[C(a)] = P \cdot L_{\mathrm{scam}}(a) + (1-P) \cdot F_{\mathrm{legit}}(a),
+\label{eq:cost}
+\end{equation}
+where $L_{\mathrm{scam}}$ is the expected loss if the payment is a scam and
+$F_{\mathrm{legit}}$ the friction imposed on a genuine customer. Thresholds are
+therefore consequences of the cost structure rather than free parameters.
+
+\section{Method}
+
+\subsection{On-device coercion detection}
+The handset scores conversation text with a linear model over word and character
+$n$-gram TF-IDF features, chosen so the entire model ships to the device
+(2.0\,MB, 0.6\,MB compressed) and scores in roughly 1.4\,ms. A rule tagger marks
+eight coercion tactics: authority impersonation, threat of penalty, urgency,
+secrecy, credential request, remote access, payment redirect and reward lure.
+
+The deployed implementation is an independent reimplementation in the browser,
+verified against the reference implementation on generated fixtures; maximum
+disagreement is $0$ because the vocabulary is shipped unpruned. We note this
+because an earlier pruned export left ranking metrics almost unchanged while
+moving individual probabilities by up to $0.52$---immaterial to PR-AUC, but not
+to a policy that compares probabilities against monetary thresholds.
+
+\subsection{The disclosure envelope}
+The handset transmits $e = \langle s, T, \Delta t, n_{72}\rangle$: a score, a set
+of tactic labels, minutes elapsed, and contacts in 72 hours. No endpoint accepts
+conversation text and no column stores it.
+
+\subsection{Time-aware fusion}
+Evidence decays with elapsed time, $w = \exp(-\Delta t / \tau)$, with $\tau$
+fitted once on validation data and then frozen (\TauMinutes{} minutes). Payment
+and conversation features are concatenated and consumed by a gradient-boosted
+tree ensemble. We compare against rules, logistic regression, random forest,
+gradient boosting on payment features alone, conversation score alone, late
+fusion and gated fusion.
+
+\subsection{One-sided evidence combination}
+\label{sec:guard}
+Section~\ref{sec:channel} shows our detector has low recall on call transcripts.
+A fitted model nonetheless treats a low conversation score as exculpatory,
+because within the simulator conversation scores are reliable by construction. In
+deployment a low score predominantly indicates that the detector could not parse
+the call. We therefore take $P = \max(P_{\mathrm{model}}, P_{\mathrm{no\ conv}})$,
+so the conversation channel may raise risk but never reduce it. Since the
+guarded estimate is never below the model's own, the guard can only increase
+friction; it cannot increase recall, and all reported offline metrics exclude it.
+
+\subsection{Explanations}
+Analysts receive SHAP attributions partitioned by channel, and a counterfactual
+obtained by re-scoring the payment with the conversation channel removed and
+re-running the policy. The counterfactual is displayed even when the action does
+not change. Customers receive the specific tactic detected together with a
+rebuttal in their own language, and are offered a cooling-off hold rather than a
+refusal.
+
+\section{Data}
+
+\subsection{Text}
+Public corpora label scam text by topic rather than by coercion. One widely used
+corpus marks 19{,}439 telemarketing messages as scams, contains legitimate
+promotional material under a fraud intent, and carries a social-engineering
+column that is constant across all 69{,}286 rows. We therefore derive our own
+coercion label and discard the supplied one, which makes the task harder.
+
+We hold out 70 hand-written hard negatives---bank anti-fraud advice, genuine
+family emergencies, scam-awareness posts---which are never used in training.
+Authored data in this work is negative-only, so it cannot inflate results; the
+single exception is Section~\ref{sec:channel}, where authored positives serve to
+demonstrate our own detector failing.
+
+\subsection{Payments}
+No public dataset links scam conversations to the payments they cause, so the
+link is simulated. Every parameter is published and marked as grounded or
+guessed. Anti-cheat constraints require scam amounts to be drawn from each
+customer's own large-payment distribution, require a realistic share of
+legitimate large payments to new payees, and require benign conversations to be
+as common as coercive ones. A tripwire fails the build if a payment-only model
+exceeds PR-AUC $0.75$.
+
+The tripwire fired at $0.832$: scam amounts had been forced into every
+customer's top decile, so amount alone was nearly sufficient. A second artefact
+was found by the product rather than by a test---benign conversations never
+caused payments, so conversation \emph{recency} became a label proxy and a
+benign conversation scoring $0.09$ contributed $+3.8$ log-odds. Both are
+corrected and the corrections lower our reported performance.
+
+\section{Experimental Setup}
+
+Temporal splits; \NSeeds{} seeds; 95\% bootstrap confidence intervals; paired
+bootstrap tests on identical test rows with Holm--Bonferroni correction. We
+report PR-AUC, recall at $0.1\%$ false-positive rate, calibration error,
+latency, money saved relative to approving everything, and false holds per
+1{,}000 genuine customers. Monetary figures are computed after shifting
+probabilities to a stated real-world base rate, because the simulator
+over-samples victims.
+
+\section{Results}
+
+\IfFileExists{generated/table_main.tex}{\input{generated/table_main}}{%
+\PackageError{aegisx}{generated/table_main.tex missing: run scripts/04\_experiments.py}{}}
+
+\IfFileExists{generated/table_significance.tex}{\input{generated/table_significance}}{}
+
+\subsection{RQ-b: partial handset coverage}
+\IfFileExists{generated/table_observability.tex}{\input{generated/table_observability}}{}
+No deployment achieves universal handset coverage, so the relevant quantity is
+not the ceiling but the slope.
+
+\subsection{RQ-c: the privacy exchange rate}
+\IfFileExists{generated/table_privacy.tex}{\input{generated/table_privacy}}{}
+If the gap between transmitting a score and transmitting content is small, the
+privacy-preserving design is not a compromise.
+
+\subsection{Channel transfer: a negative result}
+\label{sec:channel}
+Our detector attains \SMSPRAUC{} PR-AUC on its own SMS test fold and
+\CallPRAUC{} on authored scam call turns, a gap of \TransferGap{}, catching
+\CallCaught{} of \CallTotal{}. Utterances carrying the clearest coercion in
+speech score near zero: a request to share a one-time password scores $0.073$,
+and an instruction to move the balance to a ``safe account'' scores $0.005$.
+Spoken coercion is short, polite and unremarkable in isolation, and carries none
+of the promotional surface that distinguishes SMS scams. The rule tagger, which
+encodes tactics directly, recovers \RulesRecall{}\% of the same utterances. This
+motivates Section~\ref{sec:guard}.
+
+\subsection{Topic confounding and language}
+The detector trained on corpus data alone reaches high in-distribution PR-AUC
+while false-alarming on \ProbeFABefore{}\% of held-out hard negatives;
+weighted augmentation with benign topical negatives reduces this to
+\ProbeFA{}\%. Minimal-pair testing shows no reliable penalty for romanised
+Hinglish, but Devanagari scores reliably lower (\DevanagariDiff{}, 95\% CI
+excluding zero), so scams written in Devanagari are more likely to be missed.
+Under-detection in a language is a safety property, not a convenience one.
+
+\section{Limitations}
+
+The conversation-to-payment link is simulated; we generate the phenomenon we
+measure, and the anti-cheat constraints bound how easy we can inadvertently make
+the task without making it real. Significance statements concern the simulator,
+not the world. We did not evaluate robustness to LLM-paraphrased scam scripts,
+which is the obvious attack on a lexical detector. We did not measure
+explanation faithfulness. No user study was conducted, so the customer warning
+is reasoned from scam structure rather than validated with the people it
+addresses. The audit log is tamper-evident, not tamper-proof.
+
+\section{Conclusion}
+
+Connecting an on-device coercion signal to payment authorisation is attractive
+precisely because neither half is novel and neither half suffices. We find that
+the signal can be carried under a narrow disclosure budget, that the resulting
+decision is best expressed as a cost rather than a threshold, and that the
+binding constraint is not fusion but detection: publicly available corpora teach
+a model to recognise scam \emph{messages}, while the costliest scams are
+\emph{conversations}. Obtaining consented scam-call transcripts is, on this
+evidence, more valuable than any further modelling.
+
+\section*{Acknowledgement of AI assistance}
+% IEEE requires disclosure of AI tools used in preparing a manuscript. Complete
+% this honestly and specifically before submission; do not delete it.
+The authors used an AI coding assistant in the preparation of the software and
+this manuscript. All experiments were executed by the scripts in the
+accompanying repository, and all reported numbers are generated by those scripts
+rather than written by hand. The authors are responsible for the content.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

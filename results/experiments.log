@@ -66,3 +66,10 @@
       lgbm_payment       PR-AUC 0.0595  R@0.1%FPR 0.0303  (4.8s)
       conv_score_only    PR-AUC 0.0657  R@0.1%FPR 0.0612  (0.0s)
       xgb_conv_only      PR-AUC 0.4984  R@0.1%FPR 0.5918  (4.3s)
+      late_fusion        PR-AUC 0.6558  R@0.1%FPR 0.6020  (40.9s)
+      gated_fusion       PR-AUC 0.7182  R@0.1%FPR 0.6582  (23.4s)
+      feature_fusion     PR-AUC 0.7247  R@0.1%FPR 0.6888  (6.3s)
+      keyword_rules_v0   PR-AUC 0.0041
+
+[3/5] aggregating across seeds
+[4/5] paired significance tests (pooled over seeds)
