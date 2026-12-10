@@ -85,3 +85,44 @@ reset.
 - **Explanation faithfulness (RQ-e) not measured.**
 - SQLite rather than Postgres, and the rate limiter is in-process — both
   inadequate behind multiple replicas, both documented at the point of use.
+
+## Session close — 10 December 2026
+
+Everything below was produced by a script in `scripts/` and read from
+`results/`. Nothing is hand-entered.
+
+### Finished this session
+
+- 5-seed experiment grid (96 min). Fitted τ = 15 min, served model retrained
+  with it (PR-AUC 0.7363, slightly below the 0.7548 the arbitrary fallback
+  gave — kept, because τ was chosen on validation).
+- RQ-b observability, RQ-c privacy, cost policy, paired significance with
+  Holm correction — all six paper tables generated.
+- RQ-d paraphrase robustness: **100% evasion**, the most damaging result here.
+- Channel transfer, language probe, WCAG contrast check, load test.
+- Security: migrated python-jose → PyJWT, react-router 6 → 7. Both audits clean.
+- CI with four jobs, including a guard against AI attribution in commits.
+- 37 python tests, 27 typescript. Tests verified to pass with `models/` absent.
+
+### Results that do not flatter the method
+
+Recorded here so they are not lost between the README and the paper.
+
+| Result | Number |
+| --- | --- |
+| vs late fusion | +0.0048 PR-AUC, p = 0.23 — **not significant** |
+| Paraphrase evasion | **100%** (4 of 4 caught messages evaded) |
+| Tactic rules under paraphrase | 11/12 → 2/12 |
+| SMS → call transfer gap | 0.97 → 0.65 PR-AUC |
+| Fitted τ vs fallback on test | 0.7363 vs 0.7548 |
+
+### Not done
+
+- `scripts/06_policy.py` (cost sensitivity sweep) and
+  `scripts/07_faithfulness.py` (RQ-e) were never written.
+- Latency growth with table size is unresolved (see README, Known open issues).
+- No screen-reader testing; keyboard workflow asserted from markup, not observed.
+- `paper/refs.bib` is still a deliberate empty stub. Citations must be
+  verified before the paper is submitted anywhere.
+- **Nothing has been pushed or deployed.** All work is local on
+  `aegisx/rebuild`.
