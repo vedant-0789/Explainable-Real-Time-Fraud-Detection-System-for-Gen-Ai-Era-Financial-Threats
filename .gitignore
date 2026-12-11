@@ -20,3 +20,9 @@ paper/*.blg
 paper/*.log
 paper/*.out
 paper/*.pdf
+
+# Overleaf upload: a build artefact. Rebuild with
+#   python scripts/18_overleaf_package.py
+# Committing it would let it drift out of step with results/, which is the
+# exact failure mode that produced a stale experiments file earlier.
+paper/aegisx-paper-overleaf.zip

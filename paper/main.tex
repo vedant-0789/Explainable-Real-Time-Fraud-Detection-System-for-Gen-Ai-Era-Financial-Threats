@@ -37,6 +37,22 @@
 \usepackage{url}
 \usepackage[hidelinks]{hyperref}
 
+% Algorithms. algpseudocode provides the \State/\If/\For layer; the
+% `algorithm' float is column-width under IEEEtran's two-column layout.
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+% The architecture figure is drawn in TikZ rather than imported, so there is
+% no binary asset to keep in step with the text.
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+
+% Figures are produced by scripts/16_figures.py straight from results/.
+\graphicspath{{generated/figures/}}
+
+% IEEEtran wants these for correct float placement with many figures.
+\usepackage{float}
+
 \input{generated/macros}
 
 \begin{document}
@@ -209,7 +225,47 @@ where $L_{\mathrm{scam}}$ is the expected loss if the payment is a scam and
 $F_{\mathrm{legit}}$ the friction imposed on a genuine customer. Thresholds are
 therefore consequences of the cost structure rather than free parameters.
 
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=3.5pt,
+              minimum height=7mm, text width=27mm},
+  dev/.style={box, fill=black!4},
+  bank/.style={box, fill=black!8},
+  flow/.style={-{Latex[length=1.6mm]}, thick},
+  cut/.style={dashed, gray}
+]
+\node[dev] (asr)  {Conversation\\ (on device)};
+\node[dev, below=3.2mm of asr] (det) {Linear detector\\ $+$ tactic tagger};
+\node[dev, below=3.2mm of det] (env) {Envelope\\ $e=\langle s,T,\Delta t,n_{72}\rangle$};
+
+\node[bank, right=14mm of env] (fus) {Time-aware fusion\\ $w=e^{-\Delta t/\tau}$};
+\node[bank, above=3.2mm of fus] (pay) {Pre-authorisation\\ payment features $x_p$};
+\node[bank, below=3.2mm of fus] (pol) {Cost-sensitive policy\\ approve/verify/hold/block};
+
+\draw[flow] (asr) -- (det);
+\draw[flow] (det) -- (env);
+\draw[flow] (env) -- (fus);
+\draw[flow] (pay) -- (fus);
+\draw[flow] (fus) -- (pol);
+
+\begin{scope}[on background layer]
+  \node[fit=(asr)(det)(env), draw=gray, dashed, rounded corners,
+        inner sep=4pt, label={[gray,font=\scriptsize]above:handset}] {};
+  \node[fit=(pay)(fus)(pol), draw=gray, dashed, rounded corners,
+        inner sep=4pt, label={[gray,font=\scriptsize]above:bank}] {};
+\end{scope}
+\end{tikzpicture}
+\caption{The interface under study. Conversation content never leaves the
+handset; only the bounded envelope $e$ crosses the trust boundary. The bank
+contributes payment features the handset never sees. Neither side holds both.}
+\label{fig:arch}
+\end{figure}
+
 \section{Method}
+Figure~\ref{fig:arch} shows the arrangement. The contribution is the boundary
+itself and what is measured across it, not either component in isolation.
 
 \subsection{On-device coercion detection}
 The handset scores conversation text with a linear model over word and character
@@ -227,12 +283,34 @@ to a policy that compares probabilities against monetary thresholds.
 
 \subsection{The disclosure envelope}
 The handset transmits $e = \langle s, T, \Delta t, n_{72}\rangle$: a score, a set
-of tactic labels, minutes elapsed, and contacts in 72 hours. No endpoint accepts
-conversation text and no column stores it.
+of tactic labels, minutes elapsed, and contacts in 72 hours
+(Algorithm~\ref{alg:envelope}). No endpoint accepts conversation text and no
+column stores it. The constraint is enforced by the schema rather than by
+policy: there is no field to put text in, so no deployment can be configured
+to send it.
+
+\begin{algorithm}[t]
+\caption{Envelope construction (handset)}
+\label{alg:envelope}
+\begin{algorithmic}[1]
+\Require conversation text $c$, time of conversation $t_c$, history $H$
+\Ensure envelope $e$; $c$ never leaves the device
+  \State $s \gets \sigma(w^{\top}\phi(c))$
+     \Comment{linear model over word/char $n$-gram TF-IDF}
+  \State $T \gets \textsc{TagTactics}(c)$
+     \Comment{subset of the eight tactic labels}
+  \State $\Delta t \gets t_{\mathrm{now}} - t_c$ in minutes
+  \State $n_{72} \gets |\{h \in H : t_{\mathrm{now}} - t_h < 72\,\mathrm{h}\}|$
+  \State \textbf{discard} $c$ and $\phi(c)$
+     \Comment{enforced by schema: no field accepts text}
+  \State \Return $e \gets \langle s, T, \Delta t, n_{72} \rangle$
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Time-aware fusion}
 Evidence decays with elapsed time, $w = \exp(-\Delta t / \tau)$, with $\tau$
-fitted once on validation data and then frozen (\TauMinutes{} minutes). Payment
+fitted once on validation data and then frozen (\TauMinutes{} minutes;
+Fig.~\ref{fig:tau}). Payment
 and conversation features are concatenated and consumed by a gradient-boosted
 tree ensemble~\cite{chen2016xgboost}, implemented with
 scikit-learn~\cite{pedregosa2011scikit}. We compare against rules, logistic regression, random forest,
@@ -246,9 +324,46 @@ A fitted model nonetheless treats a low conversation score as exculpatory,
 because within the simulator conversation scores are reliable by construction. In
 deployment a low score predominantly indicates that the detector could not parse
 the call. We therefore take $P = \max(P_{\mathrm{model}}, P_{\mathrm{no\ conv}})$,
-so the conversation channel may raise risk but never reduce it. Since the
+so the conversation channel may raise risk but never reduce it
+(Algorithm~\ref{alg:fusion}, line~10). Since the
 guarded estimate is never below the model's own, the guard can only increase
 friction; it cannot increase recall, and all reported offline metrics exclude it.
+
+\begin{figure}[t]
+\centering
+\includegraphics{fig_tau_sweep.pdf}
+\caption{The decay constant is selected on validation data rather than chosen
+by hand. Note the vertical range: the curve is nearly flat, so $\tau$ is a
+weakly identified parameter and we do not claim the selected value is
+uniquely correct.}
+\label{fig:tau}
+\end{figure}
+
+\begin{algorithm}[t]
+\caption{Guarded fusion and cost-sensitive action (bank)}
+\label{alg:fusion}
+\begin{algorithmic}[1]
+\Require payment features $x_p$, envelope $e$ (may be absent), decay $\tau$,
+         cost model $(L_{\mathrm{scam}}, F_{\mathrm{legit}})$
+\Ensure action $a$ and an explanation
+  \If{$e$ is present}
+     \State $w \gets \exp(-\Delta t / \tau)$
+     \State $x \gets x_p \oplus (w \cdot s,\; w \cdot \mathbb{1}[T],\; n_{72})$
+  \Else
+     \State $x \gets x_p \oplus \mathbf{0}$
+        \Comment{absent conversation is not evidence of innocence}
+  \EndIf
+  \State $P_{\mathrm{model}} \gets f(x)$
+  \State $P_{\mathrm{no\ conv}} \gets f(x_p \oplus \mathbf{0})$
+  \State $P \gets \max(P_{\mathrm{model}},\, P_{\mathrm{no\ conv}})$
+     \Comment{one-sided guard, Section~\ref{sec:guard}}
+  \State $a \gets \arg\min_{a'} \; P\,L_{\mathrm{scam}}(a') + (1-P)\,F_{\mathrm{legit}}(a')$
+  \State $P' \gets f(x_p \oplus \mathbf{0})$; \;
+         $a' \gets \arg\min_{a''} \mathbb{E}[C(a'')\mid P']$
+     \Comment{counterfactual}
+  \State \Return $a$, SHAP attributions partitioned by channel, and $(P', a')$
+\end{algorithmic}
+\end{algorithm}
 
 \subsection{Explanations}
 Analysts receive SHAP attributions~\cite{lundberg2017unified} partitioned by
@@ -306,22 +421,106 @@ latency, money saved relative to approving everything, and false holds per
 probabilities to a stated real-world base rate, because the simulator
 over-samples victims.
 
+\begin{algorithm}[t]
+\caption{Evaluation protocol with leakage tripwire}
+\label{alg:protocol}
+\begin{algorithmic}[1]
+\Require simulator $\mathcal{S}$, seeds $\Sigma$, arms $\mathcal{A}$
+  \For{each seed $\sigma \in \Sigma$}
+    \State generate population; split \textbf{temporally} 60/20/20
+    \State fit $\tau$ on validation only; freeze it
+    \For{each arm $a \in \mathcal{A}$}
+      \State fit on train, select on validation, score test once
+    \EndFor
+    \If{$\mathrm{PRAUC}(\text{payment-only}) > 0.75$}
+      \State \textbf{abort}: the simulator leaks
+        \Comment{fired twice; both causes reported}
+    \EndIf
+  \EndFor
+  \State pool test rows across seeds; bootstrap 95\% CIs
+  \State paired bootstrap on \emph{identical} rows for each
+         $a$ vs.\ ours; correct with Holm--Bonferroni
+\end{algorithmic}
+\end{algorithm}
+
+Algorithm~\ref{alg:protocol} states the protocol in full, including the
+tripwire that aborts the run rather than reporting a leaking result.
+
 \section{Results}
+
+Table~\ref{tab:main} gives the headline comparison and Fig.~\ref{fig:main}
+the same numbers with their intervals. Fusion improves PR-AUC from
+\PaymentOnlyPRAUC{} on payment features alone to \OursPRAUC{}, a relative gain
+of \FusionLiftPct{}\%. At a $0.1\%$ false-positive rate---the operating region
+a bank would actually use---recall is \OursRecall{}.
+
+\begin{figure}[t]
+\centering
+\includegraphics{fig_main_prauc.pdf}
+\caption{Detection quality by arm, pooled across seeds. Intervals are
+95\% bootstrap confidence intervals. The three fusion arms overlap one
+another; the gap that matters is between all of them and every
+single-channel baseline.}
+\label{fig:main}
+\end{figure}
 
 \IfFileExists{generated/table_main.tex}{\input{generated/table_main}}{%
 \PackageError{aegisx}{generated/table_main.tex missing: run scripts/04\_experiments.py}{}}
 
 \IfFileExists{generated/table_significance.tex}{\input{generated/table_significance}}{}
 
+Table~\ref{tab:sig} reports paired bootstrap tests on identical test rows.
+Every single-channel baseline is beaten with $p < 0.001$ after
+Holm--Bonferroni correction. Gated fusion is \emph{not}: the difference is
+$+0.005$ with a confidence interval spanning zero. We state that plainly
+rather than selecting the comparison that favours us---three fusion designs
+perform alike, and the evidence does not support preferring ours over gated
+fusion on detection quality alone.
+
 \subsection{RQ-b: partial handset coverage}
+\begin{figure}[t]
+\centering
+\includegraphics{fig_observability.pdf}
+\caption{RQ-b. Detection as the share of scam conversations visible to the
+handset varies from none to all. The dotted line is the payment-only floor,
+which is what a bank has today. The curve is close to linear, so there is no
+coverage threshold below which the signal is worthless.}
+\label{fig:rqb}
+\end{figure}
+
 \IfFileExists{generated/table_observability.tex}{\input{generated/table_observability}}{}
 No deployment achieves universal handset coverage, so the relevant quantity is
-not the ceiling but the slope.
+not the ceiling but the slope. Fig.~\ref{fig:rqb} shows it: detection rises
+steadily rather than requiring near-complete coverage before it pays, which is
+the property that makes a partial rollout defensible. Table~\ref{tab:rqb}
+gives the same sweep numerically.
 
 \subsection{RQ-c: the privacy exchange rate}
 \IfFileExists{generated/table_privacy.tex}{\input{generated/table_privacy}}{}
-If the gap between transmitting a score and transmitting content is small, the
-privacy-preserving design is not a compromise.
+Table~\ref{tab:rqc} reports it. If the gap between transmitting a score and
+transmitting content is small, the privacy-preserving design is not a
+compromise. It is small here: fuller disclosure of every tactic in the window
+scores no better than the minimal envelope, so on this data the privacy cost
+of the stricter interface is not measurable.
+
+\subsection{Cost-sensitive action}
+\begin{figure}[t]
+\centering
+\includegraphics{fig_policy.pdf}
+\caption{Operating points under the cost model of (\ref{eq:cost}). Up and to
+the left is better: more scam value stopped for fewer customers wrongly held.
+The axes are not interchangeable---a false hold is a real cost borne by an
+innocent customer, which is why we report it rather than only reporting
+recall.}
+\label{fig:policy}
+\end{figure}
+
+\IfFileExists{generated/table_policy.tex}{\input{generated/table_policy}}{}
+Fusion stops \PolicyScamStopped{}\% of scam value at \PolicyFalseHolds{} false
+holds per 1{,}000 genuine payments (Fig.~\ref{fig:policy},
+Table~\ref{tab:policy}). The comparison that
+matters is not against the weakest baseline but against the payment-only model
+a bank would otherwise deploy.
 
 \subsection{Channel transfer: a negative result}
 \label{sec:channel}
@@ -333,7 +532,37 @@ and an instruction to move the balance to a ``safe account'' scores $0.005$.
 Spoken coercion is short, polite and unremarkable in isolation, and carries none
 of the promotional surface that distinguishes SMS scams. The rule tagger, which
 encodes tactics directly, recovers \RulesRecall{}\% of the same utterances. This
-motivates Section~\ref{sec:guard}.
+motivates Section~\ref{sec:guard}, and is shown in Fig.~\ref{fig:transfer}.
+
+\begin{figure}[t]
+\centering
+\includegraphics{fig_channel_transfer.pdf}
+\caption{The detector does not transfer from the channel it was trained on to
+the channel the system is for. We report this because it bounds what the
+conversation half of the method can currently deliver in deployment.}
+\label{fig:transfer}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics{fig_paraphrase.pdf}
+\caption{RQ-d. Every one of the 12 scam messages the learned detector caught
+in its original wording evaded it after a straightforward paraphrase---an
+evasion rate of 100\%. The keyword tagger, a far weaker model, degrades less
+because it encodes tactics rather than surface form. A reviewer should read
+this as the strongest argument against relying on the learned text channel
+alone.}
+\label{fig:paraphrase}
+\end{figure}
+
+\subsection{RQ-d: robustness to paraphrase}
+An adversary who can rewrite their script costs us the learned channel
+entirely. On 12 held-out scam/paraphrase pairs the detector caught 4 originals
+and 0 paraphrases (Fig.~\ref{fig:paraphrase}); mean score fell from $0.358$ to
+$0.024$, below any usable threshold. This is the result that most constrains
+the work, and it is why the system's deployed configuration pairs the learned
+score with a tactic tagger and the one-sided guard rather than trusting the
+score alone.
 
 \subsection{Topic confounding and language}
 The detector trained on corpus data alone reaches high in-distribution PR-AUC
@@ -343,6 +572,16 @@ weighted augmentation with benign topical negatives reduces this to
 Hinglish, but Devanagari scores reliably lower (\DevanagariDiff{}, 95\% CI
 excluding zero), so scams written in Devanagari are more likely to be missed.
 Under-detection in a language is a safety property, not a convenience one.
+Fig.~\ref{fig:language} shows the probe.
+
+\begin{figure}[t]
+\centering
+\includegraphics{fig_language.pdf}
+\caption{Language probe on benign minimal pairs: the same innocuous intent
+written three ways. Because every pair is a true negative, any bar above zero
+is a false alarm attributable to language rather than content.}
+\label{fig:language}
+\end{figure}
 
 \section{Limitations}
 

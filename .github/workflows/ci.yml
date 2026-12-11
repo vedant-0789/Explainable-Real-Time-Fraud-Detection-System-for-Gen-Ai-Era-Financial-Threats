@@ -124,6 +124,13 @@ jobs:
       - name: Check bibliography structure
         run: python scripts/15_check_citations.py
 
+      # The paper cannot be compiled in CI (no TeX toolchain), so this checks
+      # the classes of error a compile would have caught: dangling \ref,
+      # missing \input and \includegraphics targets, undefined macros,
+      # unbalanced environments.
+      - name: Pre-flight the LaTeX source
+        run: python scripts/17_check_paper.py
+
       # Online: re-fetch every DOI and arXiv id and compare the title on
       # record against refs.bib. This is the check that catches a fabricated
       # entry. It touches third-party services, so it may fail for reasons
