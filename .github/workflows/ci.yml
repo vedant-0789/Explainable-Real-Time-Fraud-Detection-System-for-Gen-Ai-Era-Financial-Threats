@@ -109,3 +109,25 @@ jobs:
             exit 1
           fi
           echo "clean"
+
+  citations:
+    name: Bibliography
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      # Offline: every \cite resolves, every entry is reachable, nothing is a
+      # placeholder. Fast, deterministic, and a hard gate.
+      - name: Check bibliography structure
+        run: python scripts/15_check_citations.py
+
+      # Online: re-fetch every DOI and arXiv id and compare the title on
+      # record against refs.bib. This is the check that catches a fabricated
+      # entry. It touches third-party services, so it may fail for reasons
+      # that are not our fault -- it reports, it does not gate.
+      - name: Re-verify citations at source (advisory)
+        continue-on-error: true
+        run: python scripts/15_check_citations.py --online

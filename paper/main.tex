@@ -11,7 +11,19 @@
 %   [ ] IEEE policy on AI-assisted writing requires disclosure of tools used in
 %       preparing the manuscript. See the acknowledgement section and complete
 %       it honestly -- this draft was prepared with AI assistance.
-%   [ ] Every citation in refs.bib verified against the publisher's own page.
+%   [x] Every citation in refs.bib verified against an authoritative record
+%       on 2026-12-11 -- arXiv Atom API, doi.org content negotiation, or the
+%       page itself in a browser. Re-runnable:
+%           python scripts/15_check_citations.py --online
+%       Verification corrected SIX errors; they are listed at the foot of
+%       refs.bib. NOTE: this establishes that each source EXISTS and is
+%       described accurately. It does not replace reading each paper before
+%       you cite it in prose -- do that too.
+%   [ ] THE DOCUMENT HAS NEVER BEEN COMPILED. No LaTeX toolchain was
+%       available on the development machine, so refs.bib and the \cite keys
+%       were cross-checked by script, not by bibtex. Run the full
+%       pdflatex/bibtex/pdflatex/pdflatex cycle and read the .blg for
+%       warnings before you submit.
 %   [ ] Plagiarism / similarity check run.
 %   [ ] Guide's review.
 %   [ ] Replace the anonymous author block.
@@ -110,14 +122,74 @@ call transcripts, and a design response that follows from it.
 \section{Related Work}
 \label{sec:related}
 
-% See docs/RELATED_WORK.md -- every entry link-checked. Expand to prose and
-% cite from refs.bib before submission.
-Prior work falls into four groups: payment-side APP scam scoring; scam text and
-call detection; on-device and privacy-preserving inference; and explainability
-for fraud analysts. Section~\ref{sec:related} must state precisely what is new
-relative to the five closest works. The distinguishing claim of this paper is
-not either channel in isolation---both are deployed---but the measured handoff
-between them under an explicit disclosure budget.
+% Every citation in this section was verified against an authoritative
+% machine-readable record on 2026-12-11; see the header of refs.bib for the
+% method and for the six errors that verification corrected.
+
+\textbf{Both halves of this problem are already deployed, and we claim
+neither.} On the handset, Google Scam Detection performs on-device
+scam-conversation detection during live calls and warns the user as the call
+proceeds~\cite{google_scam_detection}; it runs entirely on the device, and
+Google states call audio is not sent off it. Its availability is narrower than
+is often assumed---Google Pixel hardware only---but the capability is shipping,
+and client-side scam-call detection is therefore not novel. On the payment
+side, Mastercard's Consumer Fraud Risk scores outbound account-to-account
+transfers for APP-scam risk before funds leave, using a network view pooled
+across banks~\cite{mastercard_cfr_2023}; by September 2024 Mastercard reported
+it in use by eleven UK banks~\cite{mastercard_cfr_2024}. Payment-side APP
+scoring is not novel either. We note that the loss-reduction figures in those
+releases are company-reported, unaudited, and in the 2023 case an explicit
+projection conditional on universal adoption; we cite them as evidence that the
+systems exist, not as evidence of method quality.
+
+\textbf{The gap is that these two systems do not talk to each other.} The phone
+knows that a stranger spent nine minutes impersonating a police officer; sixty
+seconds later the bank sees a large transfer to a new payee, and has no way to
+learn that the call happened. The handset holds the evidence and cannot act on
+the payment; the bank holds the payment and cannot see the evidence.
+
+\textbf{Scam conversation detection.} LLM-based detection of scam calls is an
+active area. Shen et al.\ survey where LLM detectors stand and report that
+classifier performance declines on newly generated samples~\cite{shen2024combating},
+an observation our own paraphrase result in Section~\ref{sec:channel}
+independently reproduces and which we regard as the central obstacle for the
+conversation channel. Follow-up work evaluates real-time, on-call warnings with
+users~\cite{shen2025warned}, which is the closest academic analogue to the
+customer-facing half of our explanation. Audio-based detection has been
+explored for Turkish scam calls, though the authors caution that their
+hundred-call corpus is small enough that results may be
+inflated~\cite{eren2026turkish}. A chain-of-response counter-scam system has
+been built over anonymised victim--police transcripts~\cite{kim2026counterscam},
+and comparable text-only work exists for mobile-money scam SMS in
+Ghana~\cite{salifu2026ghana}. A recent survey covers AI models for online fraud
+more broadly~\cite{papasavva2025applications}. All of this work stops at the
+conversation: none of it reaches a payment decision.
+
+\textbf{Cross-channel fraud detection} exists, but means something different.
+The closest prior art we located is a patent on reducing losses across multiple
+payment channels when fraud surfaces in one~\cite{adjaoute_crosschannel_patent}.
+Its channels are all \emph{payment} channels sharing customer profiles; no
+conversation signal enters, and the patent reports no evaluation.
+
+\textbf{Explainability for fraud} is, by contrast, a saturated field. A
+systematic review of model-agnostic explainable AI in finance identifies SHAP,
+LIME and counterfactual explanations as the dominant
+techniques~\cite{khan2025modelagnostic}; SHAP-based ensembles have been applied
+to mobile-money fraud~\cite{vijayanand2024explainable} and to financial
+statement fraud~\cite{sodnomdavaa2025statement}. Adding SHAP to a fraud model is
+therefore not a contribution, and we do not present it as one. We take one
+methodological commitment from this literature rather than a technique: a
+leakage-controlled chronological evaluation is necessary if results are not to
+flatter themselves~\cite{uddin2026shapley}, which is why our splits are
+temporal and why we run an explicit leakage tripwire.
+
+\textbf{What is unaddressed.} We are not aware of peer-reviewed work that
+measures what a conversation-channel signal is worth to a payment-authorisation
+decision, nor what that transfer costs in privacy. We state the strength of
+that claim precisely: it rests on a search of the web, arXiv, Crossref and
+patent records, not on a systematic review of IEEE Xplore, the ACM Digital
+Library and Scopus under a registered protocol. It is a statement about what we
+found, not a proof of absence.
 
 \section{Threat Model and Problem Setting}
 
@@ -162,7 +234,8 @@ conversation text and no column stores it.
 Evidence decays with elapsed time, $w = \exp(-\Delta t / \tau)$, with $\tau$
 fitted once on validation data and then frozen (\TauMinutes{} minutes). Payment
 and conversation features are concatenated and consumed by a gradient-boosted
-tree ensemble. We compare against rules, logistic regression, random forest,
+tree ensemble~\cite{chen2016xgboost}, implemented with
+scikit-learn~\cite{pedregosa2011scikit}. We compare against rules, logistic regression, random forest,
 gradient boosting on payment features alone, conversation score alone, late
 fusion and gated fusion.
 
@@ -178,7 +251,8 @@ guarded estimate is never below the model's own, the guard can only increase
 friction; it cannot increase recall, and all reported offline metrics exclude it.
 
 \subsection{Explanations}
-Analysts receive SHAP attributions partitioned by channel, and a counterfactual
+Analysts receive SHAP attributions~\cite{lundberg2017unified} partitioned by
+channel, and a counterfactual
 obtained by re-scoring the payment with the conversation channel removed and
 re-running the policy. The counterfactual is displayed even when the action does
 not change. Customers receive the specific tactic detected together with a
@@ -188,6 +262,12 @@ refusal.
 \section{Data}
 
 \subsection{Text}
+We train on two corpora. The UCI SMS Spam Collection~\cite{uci_sms_spam,almeida2011sms}
+is the only real-collected text available to us; the ScamShield
+corpus~\cite{scamshield_dataset} adds Hindi and romanised Hinglish but is of
+mixed provenance, and we report metrics split by its per-row provenance column
+so that synthetic rows cannot inflate a headline number.
+
 Public corpora label scam text by topic rather than by coercion. One widely used
 corpus marks 19{,}439 telemarketing messages as scams, contains legitimate
 promotional material under a fraud intent, and carries a social-engineering

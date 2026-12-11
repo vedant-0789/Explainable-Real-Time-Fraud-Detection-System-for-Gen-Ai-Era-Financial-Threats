@@ -22,8 +22,12 @@ deepfake.
 - https://9to5google.com/2026/12/09/android-scam-detection-feedback/
 - https://asiadaily.org/news/22125/ (India rollout)
 
+**Correction (2026-12-11):** the official page states Scam Detection works **only on Google Pixel
+devices** — Pixel 6+ in the US, Pixel 9+ in India and twelve other countries. Do not describe it as
+shipping on Android generally.
+
 **What this means for us:** on-device scam-conversation detection with a user warning is **not
-novel**. It is shipping on millions of phones. Any claim that we invented client-side scam detection
+novel**. It is a shipping consumer feature, albeit on one vendor's hardware. Any claim that we invented client-side scam detection
 would be false. What Google does *not* do is pass that signal to the bank: the warning dies on the
 handset, and the payment is authorised by a system that never learns the call happened.
 
@@ -50,13 +54,13 @@ respect: classifier performance **declined dramatically on newly generated sampl
 degrade as scam language shifts — direct support for our RQ-d (LLM-paraphrase robustness).
 - https://arxiv.org/pdf/2409.11643
 
-### A4. "It Warned Me Just at the Right Moment": LLM-based Real-time Detection of Phone Scams
+### A4. "It Warned Me Just at the Right Moment": **Exploring** LLM-based Real-time Detection of Phone Scams
 Real-time, on-call LLM scam detection with user-facing warnings, evaluated with users; Chinese-language
 transcripts from public video platforms plus synthetic data. Closest academic work to the *warning*
 half of our customer-facing explanation, and a source for warning-timing design.
 - https://arxiv.org/pdf/2502.03964
 
-### A5. Model-agnostic explainable AI in finance: a systematic review (Springer, *Artificial Intelligence Review*, 2025)
+### A5. "Model-agnostic explainable artificial intelligence methods in finance: a systematic review, recent developments, limitations, challenges and future directions" (Springer, *Artificial Intelligence Review*, **58(8)**, 2025)
 Identifies LIME, SHAP and counterfactual explanations as the most widely adopted XAI techniques on
 financial data. Establishes that SHAP-on-XGBoost for fraud is a **saturated, well-trodden area** — so
 "we added SHAP to a fraud model" is not a contribution.
@@ -71,7 +75,7 @@ financial data. Establishes that SHAP-on-XGBoost for fraud is a **saturated, wel
 | B1 | Audio-based detection of Turkish phone scams (poster, IEEE S&P 2026). Public set of 100 YouTube-sourced calls (50 scam / 50 benign) with aligned audio + transcripts. Authors themselves warn the small size and low diversity **may inflate results**. | https://arxiv.org/html/2606.24523 · https://www.ieee-security.org/TC/SP2026/downloads/posters/sp2026posters-final95.pdf |
 | B2 | LLM-based chain-of-response counter-scam system; phone subset built from 2,361 anonymised victim–police call transcripts. Public release **not confirmed**. | https://arxiv.org/pdf/2606.01475 |
 | B3 | ML detection of mobile-money scam SMS in Ghana (NB / SVM / RF). Single-channel text, but relevant marginals for low-resource scam SMS. | https://arxiv.org/pdf/2610.40544 |
-| B4 | AI models for online fraud detection and analysis (survey). | https://arxiv.org/pdf/2409.19022 |
+| B4 | **Applications of AI-Based Models for Online Fraud Detection and Analysis** (survey). **NOW PUBLISHED** in *Crime Science* 14(1), 2025, doi:10.1186/s40163-025-00248-8 — cite the journal version, not the preprint. The published author order and title differ from the arXiv copy. | https://doi.org/10.1186/s40163-025-00248-8 |
 | B5 | BYU-PCCL scam-call-identification — in-development pipeline combining YouTube scam-call transcripts with the Switchboard corpus for legitimate calls. Code, not a dataset. | https://github.com/BYU-PCCL/scam-call-identification |
 
 ## C. Cross-channel fusion — the gap
@@ -93,11 +97,11 @@ systematic review of IEEE Xplore, ACM DL and Scopus. The paper must say exactly 
 
 | Ref | What it is | Link |
 |-----|-----------|------|
-| D1 | Explainable AI-enhanced ensemble learning for mobile-money fraud (SAGE, 2025) — peer-reviewed, SHAP + ensemble on mobile money. | https://journals.sagepub.com/doi/full/10.1177/18724981241289751 |
+| D1 | Explainable AI-enhanced ensemble learning for mobile-money fraud — peer-reviewed, SHAP + ensemble on mobile money. **Correction: this is *Intelligent Decision Technologies* 19(1):52–67, published November 2024, not "SAGE 2025".** | https://doi.org/10.1177/18724981241289751 |
 | D2 | Risk-aware AI models for financial fraud detection (IJIS, 2025) — pairs local SHAP with **counterfactual examples for analysts**; closest to our analyst explanation. | https://www.scirp.org/pdf/ijis_1680452.pdf |
-| D3 | Leakage-controlled **chronological** evaluation of Shapley-guided ensembling for fraud — methodologically the most useful here: it is about not fooling yourself with random splits. | https://arxiv.org/pdf/2604.14231 |
+| D3 | Leakage-controlled **chronological** evaluation of Shapley-guided ensembling for fraud — methodologically the most useful here: it is about not fooling yourself with random splits. **Cite v2 only: the author states v2 replaces v1's random-split evaluation and that the v1 results are WITHDRAWN.** Still a preprint under review. | https://arxiv.org/abs/2604.14231 |
 | D4 | Explainable fraud detection with GNNExplainer and Shapley values. **Note:** despite the arXiv ID this is an NUS undergraduate dissertation, not a peer-reviewed 2025 paper. Cite with that caveat or not at all. | https://arxiv.org/pdf/2509.12262 |
-| D5 | Integrated ML + XAI for financial statement fraud (JRFM, 2026) — corporate statements, not transactions; peripheral. | https://doi.org/10.3390/jrfm19010013 |
+| D5 | Integrated ML + XAI for financial statement fraud — corporate statements, not transactions; peripheral. **Correction: JRFM 19(1):13, published December 2025, not 2026.** | https://doi.org/10.3390/jrfm19010013 |
 
 ## E. Problem scale (India) — use the court-submitted figures only
 
@@ -165,3 +169,36 @@ privacy-respecting way to tell the bank about it?"**
 **If fusion turns out to add little** on honest data, RQ-c (privacy exchange rate), RQ-b (partial
 observability) and RQ-e (faithfulness) still stand, and "the handoff is worth less than expected,
 here is why" is a legitimate finding. The paper is designed to survive a negative result.
+
+
+---
+
+## H. Verification pass, 2026-12-11
+
+Every source that `paper/refs.bib` cites was re-checked against an authoritative machine-readable
+record, not against a search-result summary:
+
+- **arXiv** entries against the arXiv Atom API, which returns the canonical title, author order,
+  submission date, `journal_ref` and DOI.
+- **DOI** entries against doi.org content negotiation (`Accept: application/x-bibtex`), i.e. the
+  publisher's own deposited Crossref metadata.
+- **Web** entries by opening the page in a browser and reading it.
+
+This is re-runnable rather than a claim: `python scripts/15_check_citations.py --online` re-fetches
+every DOI and arXiv id and fails if a title no longer matches what `refs.bib` says.
+
+**Six citation errors were found in this file and corrected above.** They are listed at the foot of
+`paper/refs.bib`. The most consequential were B4 (the preprint has since been published, with a
+different title and a different author order) and D3 (the author withdrew the v1 results, so citing
+v1's numbers would have repeated a retracted finding).
+
+**Two further corrections** that are not citation errors but affect the paper's framing: Google
+Scam Detection is Pixel-only (A1), and `Nithingayakwad/Indian_Cyber_Scam_PhoneCall_Hinglish` (section
+F) now returns **HTTP 401** and is no longer publicly resolvable. AegisX does not use that dataset,
+so no result depends on it, but it can no longer be described as an available resource.
+
+**Deliberately not cited:** PaySim, because AegisX does not use it anywhere and the original EMSS
+2016 paper is not indexed in Crossref — rather than build an entry from memory, it is omitted. The
+Indian digital-arrest loss figures (section E) are likewise uncited: the two official series do not
+reconcile, and the primary I4C/MHA submission has not been located. News aggregation of a court
+submission is not a citable primary source.

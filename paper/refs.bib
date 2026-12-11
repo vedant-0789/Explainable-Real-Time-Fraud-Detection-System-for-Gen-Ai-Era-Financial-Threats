@@ -1,8 +1,457 @@
-% STUB. Every entry here must be verified against the publisher's own page
-% before it is cited. Do not populate this file from memory or from a search
-% result summary -- a fabricated citation is the single most damaging error a
-% student paper can contain, and it is trivially checkable by a reviewer.
+% AegisX --- bibliography.
 %
-% Candidate sources are listed, with working links, in docs/RELATED_WORK.md.
-% Each was opened and checked on the date recorded there. Convert them to
-% BibTeX here, re-verifying volume, pages, year and DOI at the source.
+% EVERY entry below was verified on 2026-12-11 against an authoritative
+% machine-readable record, not against a search-result summary:
+%   * arXiv entries  -- the arXiv Atom API (export.arxiv.org/api/query),
+%                       which returns the canonical title, author order,
+%                       submission date, journal_ref and DOI.
+%   * DOI entries    -- doi.org content negotiation with
+%                       "Accept: application/x-bibtex", i.e. the publisher's
+%                       own deposited metadata via Crossref.
+%   * Web entries    -- the page itself, opened in a browser and read.
+%
+% Verification found SIX errors in docs/RELATED_WORK.md, all corrected here
+% and in that file. They are listed at the bottom of this file so a reviewer
+% can see what was checked rather than taking "verified" on trust.
+%
+% The `note` fields are deliberate. Several of these sources are weaker than
+% their venue implies -- a two-page poster, an undergraduate dissertation, a
+% preprint whose own author withdrew its earlier results, company press
+% releases with unaudited numbers. Where that is so, the note says so, so the
+% limitation travels with the citation instead of being lost.
+
+
+% ======================================================================
+% A. Closest prior art -- the two deployed systems
+% ======================================================================
+
+% Verified in-browser 2026-12-11. Official Google support page; the page
+% itself is the authority on what ships. NOTE the scope limit: the page
+% states Scam Detection works ONLY on Google Pixel devices (Pixel 6+ in the
+% US; Pixel 9+ in India and twelve other countries). Do not describe it as
+% shipping on Android generally -- it does not.
+@misc{google_scam_detection,
+  author       = {{Google}},
+  title        = {Use {Scam} {Detection}},
+  howpublished = {Phone app Help},
+  year         = {2026},
+  note         = {On-device scam-call detection, Google Pixel devices only;
+                  powered by Gemini Nano on Pixel~9 and later. The page
+                  states detection is not 100\% accurate. Accessed
+                  2026-12-11},
+  url          = {https://support.google.com/phoneapp/answer/15654065?hl=en}
+}
+
+% Verified in-browser 2026-12-11: dateline "July 6, 2023 | London".
+% The press release states NINE UK banks at launch.
+@misc{mastercard_cfr_2023,
+  author       = {{Mastercard}},
+  title        = {Mastercard leverages its {AI} capabilities to fight
+                  real-time payment scams},
+  howpublished = {Press release, London},
+  month        = jul,
+  year         = {2023},
+  note         = {Launch of Consumer Fraud Risk (CFR) with nine UK banks.
+                  The {\pounds}100m figure in this release is Mastercard's
+                  own projection of what would follow IF all UK banks
+                  adopted the technology and matched TSB's result -- it is
+                  not an observed outcome and must not be cited as evidence
+                  of method quality. Accessed 2026-12-11},
+  url          = {https://www.mastercard.com/us/en/news-and-trends/press/2023/july/mastercard-leverages-its-ai-capabilities-to-fight-real-time-payment-scams.html}
+}
+
+% Verified in-browser 2026-12-11: dateline "September 24, 2024 | London".
+@misc{mastercard_cfr_2024,
+  author       = {{Mastercard}},
+  title        = {Mastercard expands first-of-its-kind {AI} technology to
+                  help banks protect more consumers from scams in real time},
+  howpublished = {Press release, London},
+  month        = sep,
+  year         = {2024},
+  note         = {States CFR has been used by 11 UK banks since early 2023,
+                  and cites {\pounds}460m of UK APP fraud losses in 2023.
+                  Company-reported and unaudited. Accessed 2026-12-11},
+  url          = {https://www.mastercard.com/global/en/news-and-trends/press/2024/september/mastercard-expands-first-of-its-kind-ai-technology-to-help-banks-protect-more-consumers-from-scams-in-real-time.html}
+}
+
+% Verified in-browser 2026-12-11 on Google Patents. Granted 2023-09-19.
+% Inventor and current assignee as stated on the record.
+@misc{adjaoute_crosschannel_patent,
+  author       = {Adjaoute, Akli},
+  title        = {Method of reducing financial losses in multiple payment
+                  channels upon a recognition of fraud first appearing in
+                  any one payment channel},
+  howpublished = {U.S. Patent 11,763,310 B2, assignee Brighterion, Inc.},
+  month        = sep,
+  year         = {2023},
+  note         = {The closest cross-channel prior art we found. Channels
+                  here are all PAYMENT channels sharing smart-agent
+                  profiles; the patent does not carry a conversation signal
+                  into the payment decision, and it reports no evaluation.
+                  Accessed 2026-12-11},
+  url          = {https://patents.google.com/patent/US11763310B2/en}
+}
+
+
+% ======================================================================
+% B. Scam-call and scam-text detection
+% ======================================================================
+
+% arXiv API 2026-12-11. Submitted 2024-09-18, v2 2024-10-17. No DOI,
+% no journal_ref. arXiv comment: "2 pages, 1 figure".
+@misc{shen2024combating,
+  author       = {Shen, Zitong and Wang, Kangzhong and Zhang, Youqian and
+                  Ngai, Grace and Fu, Eugene Y.},
+  title        = {Combating Phone Scams with {LLM}-based Detection: Where Do
+                  We Stand?},
+  year         = {2024},
+  eprint       = {2409.11643},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CR},
+  note         = {Two-page paper. Supports our RQ-d: the authors report that
+                  classifier performance declined on newly generated
+                  samples. Cite for that observation, not as a large study},
+  url          = {https://arxiv.org/abs/2409.11643}
+}
+
+% arXiv API 2026-12-11. Submitted 2025-02-06. NOTE the full title begins
+% "Exploring" -- docs/RELATED_WORK.md had dropped that word.
+@misc{shen2025warned,
+  author       = {Shen, Zitong and Yan, Sineng and Zhang, Youqian and
+                  Luo, Xiapu and Ngai, Grace and Fu, Eugene Yujun},
+  title        = {``{It} {Warned} {Me} {Just} at the {Right} {Moment}'':
+                  Exploring {LLM}-based Real-time Detection of Phone Scams},
+  year         = {2025},
+  eprint       = {2502.03964},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.HC},
+  note         = {Closest academic work to the warning half of our
+                  customer-facing explanation},
+  url          = {https://arxiv.org/abs/2502.03964}
+}
+
+% arXiv API 2026-12-11. Submitted 2026-06-23. arXiv comment states:
+% "Poster paper accepted at 47th IEEE Security & Privacy 2026".
+% The title itself begins with "Poster:" -- keep it, it is part of the title.
+@misc{eren2026turkish,
+  author       = {Eren, Arda and Cheung, Micheal and Zhang, Youqian and
+                  Ngai, Grace and Fu, Eugene Yujun},
+  title        = {Poster: Exploring the Limits of Audio-Based Detection of
+                  {Turkish} Phone Call Scams},
+  year         = {2026},
+  eprint       = {2606.24523},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CL},
+  note         = {Poster accepted at 47th IEEE Symposium on Security and
+                  Privacy, 2026. The authors themselves warn that their
+                  100-call corpus is small and low-diversity and may inflate
+                  results -- cite with that caveat},
+  url          = {https://arxiv.org/abs/2606.24523}
+}
+
+% arXiv API 2026-12-11. Submitted 2026-05-31. arXiv comment states:
+% "This paper has been accepted for publication at IJCAI 2026".
+@misc{kim2026counterscam,
+  author       = {Kim, Heedou and Gim, Mogan and Choi, Donghee and
+                  Lee, Hoonick and Bae, Soonil and Kim, Mi-Young and
+                  Kang, Jaewoo},
+  title        = {An {LLM}-based Chain-of-Response Counter-Scam System},
+  year         = {2026},
+  eprint       = {2606.01475},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.CY},
+  note         = {Accepted at IJCAI 2026 per the arXiv record; check for the
+                  published proceedings version before camera-ready. Phone
+                  subset built from 2,361 anonymised victim--police
+                  transcripts; public release of that data not confirmed},
+  url          = {https://arxiv.org/abs/2606.01475}
+}
+
+% arXiv API 2026-12-11. Submitted 2026-10-29.
+% TITLE REPRODUCED EXACTLY AS DEPOSITED, including the authors' own typos
+% ("Scan" for Scam, "Randon" for Random). Do not silently correct a title.
+@misc{salifu2026ghana,
+  author       = {Salifu, Ibrahim and Nantogmah, Muhaisin Tiyumba},
+  title        = {Machine Learning-Based Detection of Mobile Money Scan
+                  Messages in {Ghana}: A Comparative Evaluation of Naive
+                  {Bayes}, Support Vector Machine, and Randon Forest
+                  Classifiers},
+  year         = {2026},
+  eprint       = {2610.40544},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.LG},
+  note         = {Title as deposited; ``Scan'' and ``Randon'' are the
+                  authors' typographical errors, reproduced here rather than
+                  silently corrected},
+  url          = {https://arxiv.org/abs/2610.40544}
+}
+
+% PUBLISHED VERSION. The arXiv record (2409.19022) carries
+% journal DOI 10.1186/s40163-025-00248-8 and the comment "Manuscript
+% accepted in Crime Science Journal. Please cite accordingly".
+% BibTeX below is Crossref's own deposited record, retrieved by DOI content
+% negotiation 2026-12-11. NOTE: the published author ORDER differs from the
+% preprint's, and the published title is "Applications" (plural). The
+% published record is authoritative.
+@article{papasavva2025applications,
+  author  = {Papasavva, Antonis and Lundrigan, Samantha and Lowther, Ed and
+             Johnson, Shane and Mariconti, Enrico and Markovska, Anna and
+             Tuptuk, Nilufer},
+  title   = {Applications of {AI}-Based Models for Online Fraud Detection
+             and Analysis},
+  journal = {Crime Science},
+  volume  = {14},
+  number  = {1},
+  year    = {2025},
+  month   = jun,
+  issn    = {2193-7680},
+  doi     = {10.1186/s40163-025-00248-8},
+  url     = {https://doi.org/10.1186/s40163-025-00248-8}
+}
+
+
+% ======================================================================
+% D. Explainable fraud detection
+% ======================================================================
+
+% Crossref via DOI content negotiation, 2026-12-11.
+% NOTE: full title is much longer than the short form used in
+% docs/RELATED_WORK.md; the deposited title is used here.
+@article{khan2025modelagnostic,
+  author  = {Khan, Farhina Sardar and Mazhar, Syed Shahid and
+             Mazhar, Kashif and AlSaleh, Dhoha A. and Mazhar, Amir},
+  title   = {Model-agnostic explainable artificial intelligence methods in
+             finance: a systematic review, recent developments, limitations,
+             challenges and future directions},
+  journal = {Artificial Intelligence Review},
+  volume  = {58},
+  number  = {8},
+  year    = {2025},
+  month   = may,
+  issn    = {1573-7462},
+  doi     = {10.1007/s10462-025-11215-9},
+  url     = {https://doi.org/10.1007/s10462-025-11215-9},
+  note    = {Establishes SHAP/LIME/counterfactual explanation on financial
+             data as a saturated area -- the reason ``we added SHAP to a
+             fraud model'' is not claimed as a contribution}
+}
+
+% Crossref via DOI content negotiation, 2026-12-11.
+% NOTE: this is 2024, not 2025, and the journal is Intelligent Decision
+% Technologies. docs/RELATED_WORK.md had both wrong.
+@article{vijayanand2024explainable,
+  author  = {Vijayanand, Deepshika and Smrithy, Girijakumari Sreekantan},
+  title   = {Explainable {AI}-enhanced ensemble learning for financial fraud
+             detection in mobile money transactions},
+  journal = {Intelligent Decision Technologies},
+  volume  = {19},
+  number  = {1},
+  pages   = {52--67},
+  year    = {2024},
+  month   = nov,
+  issn    = {1875-8843},
+  doi     = {10.1177/18724981241289751},
+  url     = {https://doi.org/10.1177/18724981241289751}
+}
+
+% arXiv API 2026-12-11. v1 2026-04-14, v2 2026-12-04.
+% READ THE NOTE BEFORE CITING.
+@misc{uddin2026shapley,
+  author       = {Uddin, Mohammad Nasir},
+  title        = {When Does {Shapley}-Guided Ensembling Help? {A}
+                  Leakage-Controlled Chronological Evaluation of {SGAE} for
+                  Explainable Financial Fraud Detection},
+  year         = {2026},
+  eprint       = {2604.14231},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.LG},
+  note         = {Preprint, under peer review. The v2 abstract states that
+                  v2 replaces v1's random-split evaluation with a
+                  leakage-controlled chronological one and that THE v1
+                  RESULTS ARE WITHDRAWN. Cite v2 only, and cite it for the
+                  evaluation protocol argument rather than for its
+                  headline numbers},
+  url          = {https://arxiv.org/abs/2604.14231}
+}
+
+% Crossref via DOI content negotiation, 2026-12-11.
+% NOTE: published 2025 (December), not 2026 as docs/RELATED_WORK.md stated.
+@article{sodnomdavaa2025statement,
+  author  = {Sodnomdavaa, Tsolmon and Lkhagvadorj, Gunjargal},
+  title   = {Financial Statement Fraud Detection Through an Integrated
+             Machine Learning and Explainable {AI} Framework},
+  journal = {Journal of Risk and Financial Management},
+  volume  = {19},
+  number  = {1},
+  pages   = {13},
+  year    = {2025},
+  month   = dec,
+  issn    = {1911-8074},
+  doi     = {10.3390/jrfm19010013},
+  url     = {https://doi.org/10.3390/jrfm19010013},
+  note    = {Corporate financial statements, not transactions; peripheral to
+             this work}
+}
+
+% arXiv API 2026-12-11. arXiv comment field reads "B. Comp Dissertation".
+% This is an undergraduate dissertation, NOT a peer-reviewed paper.
+@misc{dao2025gnnexplainer,
+  author       = {Dao, Ngoc Hieu},
+  title        = {Explainable Fraud Detection with {GNNExplainer} and
+                  {Shapley} Values},
+  year         = {2025},
+  eprint       = {2509.12262},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.LG},
+  note         = {The arXiv comment field identifies this as a B.Comp.
+                  dissertation. It is not peer reviewed. Cite only with that
+                  stated, or not at all},
+  url          = {https://arxiv.org/abs/2509.12262}
+}
+
+
+% ======================================================================
+% E. Methods and tooling actually used in this work
+% ======================================================================
+
+% Crossref via DOI content negotiation, 2026-12-11.
+% The source of the UCI SMS Spam Collection, which is the only
+% real-collected text corpus AegisX trains on.
+@inproceedings{almeida2011sms,
+  author    = {Almeida, Tiago A. and Hidalgo, Jos\'{e} Mar\'{i}a G. and
+               Yamakami, Akebo},
+  title     = {Contributions to the study of {SMS} spam filtering: new
+               collection and results},
+  booktitle = {Proceedings of the 11th ACM Symposium on Document Engineering
+               (DocEng '11)},
+  publisher = {ACM},
+  pages     = {259--262},
+  year      = {2011},
+  month     = sep,
+  doi       = {10.1145/2034691.2034742},
+  url       = {https://doi.org/10.1145/2034691.2034742}
+}
+
+% Crossref via DOI content negotiation, 2026-12-11.
+@inproceedings{chen2016xgboost,
+  author    = {Chen, Tianqi and Guestrin, Carlos},
+  title     = {{XGBoost}: A Scalable Tree Boosting System},
+  booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference
+               on Knowledge Discovery and Data Mining (KDD '16)},
+  publisher = {ACM},
+  pages     = {785--794},
+  year      = {2016},
+  month     = aug,
+  doi       = {10.1145/2939672.2939785},
+  url       = {https://doi.org/10.1145/2939672.2939785}
+}
+
+% Verified 2026-12-11 against the NeurIPS proceedings page (title confirmed)
+% and the arXiv record 1705.07874 (authors confirmed).
+% Page numbers are deliberately OMITTED: the NeurIPS proceedings page does
+% not state them, and the commonly-quoted range was not verifiable at an
+% authoritative source. An omitted field is better than an invented one.
+@inproceedings{lundberg2017unified,
+  author    = {Lundberg, Scott M. and Lee, Su-In},
+  title     = {A Unified Approach to Interpreting Model Predictions},
+  booktitle = {Advances in Neural Information Processing Systems 30
+               (NeurIPS 2017)},
+  year      = {2017},
+  url       = {https://papers.nips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html}
+}
+
+% Verified 2026-12-11 against the JMLR article page (title confirmed).
+@article{pedregosa2011scikit,
+  author  = {Pedregosa, Fabian and Varoquaux, Ga\"{e}l and Gramfort,
+             Alexandre and Michel, Vincent and Thirion, Bertrand and
+             Grisel, Olivier and Blondel, Mathieu and Prettenhofer, Peter
+             and Weiss, Ron and Dubourg, Vincent and Vanderplas, Jake and
+             Passos, Alexandre and Cournapeau, David and Brucher, Matthieu
+             and Perrot, Matthieu and Duchesnay, \'{E}douard},
+  title   = {Scikit-learn: Machine Learning in {Python}},
+  journal = {Journal of Machine Learning Research},
+  volume  = {12},
+  pages   = {2825--2830},
+  year    = {2011},
+  url     = {https://www.jmlr.org/papers/v12/pedregosa11a.html}
+}
+
+
+% ======================================================================
+% F. Data sources used by AegisX
+% ======================================================================
+
+% Verified 2026-12-11: https://archive.ics.uci.edu/dataset/228/sms+spam+collection
+% returns HTTP 200. Licence stated on the page as CC BY 4.0.
+@misc{uci_sms_spam,
+  author       = {Almeida, Tiago A. and Hidalgo, Jos\'{e} Mar\'{i}a G.},
+  title        = {{SMS} {Spam} {Collection}},
+  howpublished = {UCI Machine Learning Repository, dataset 228},
+  year         = {2012},
+  note         = {5,574 messages, CC BY 4.0. Real collection: spam manually
+                  extracted from Grumbletext, ham from the NUS SMS Corpus.
+                  The only real-collected text corpus used in this work; see
+                  \cite{almeida2011sms} for the accompanying paper.
+                  Accessed 2026-12-11},
+  url          = {https://archive.ics.uci.edu/dataset/228/sms+spam+collection}
+}
+
+% Verified 2026-12-11 against the Hugging Face datasets API:
+% licence "mit", last modified 2026-09-17, repository resolves HTTP 200.
+@misc{scamshield_dataset,
+  author       = {{sidzzz07}},
+  title        = {{ScamShield} Dataset},
+  howpublished = {Hugging Face Datasets},
+  year         = {2026},
+  note         = {85,680 rows; English, Hindi and romanised Hinglish; MIT
+                  licence. MIXED provenance -- the per-row
+                  \texttt{source\_dataset} column marks rows originating
+                  from UCI SMS Spam, a smishing set, Kaggle Hindi, a
+                  Hinglish set, and \texttt{Synthetic\_Tier\_C}. Metrics in
+                  this work are reported split by that column so synthetic
+                  rows cannot inflate headline numbers. Accessed
+                  2026-12-11},
+  url          = {https://huggingface.co/datasets/sidzzz07/scamshield-dataset}
+}
+
+
+% ======================================================================
+% ERRORS FOUND DURING VERIFICATION, 2026-12-11
+% ======================================================================
+% Recorded so that "verified" is checkable rather than asserted. Each was
+% found by comparing docs/RELATED_WORK.md against the authoritative record.
+%
+%  1. A5 / khan2025modelagnostic -- the title in RELATED_WORK.md was a
+%     shortened paraphrase, not the deposited title.
+%  2. D1 / vijayanand2024explainable -- recorded as "SAGE, 2025". It is
+%     2024, and the journal is Intelligent Decision Technologies.
+%  3. D5 / sodnomdavaa2025statement -- recorded as 2026. Published Dec 2025.
+%  4. B4 / papasavva2025applications -- RELATED_WORK.md cited the arXiv
+%     preprint. It is PUBLISHED in Crime Science. The published version has
+%     a different author order AND a different title ("Applications",
+%     plural). The preprint is now the wrong thing to cite.
+%  5. A4 / shen2025warned -- the leading word "Exploring" was missing from
+%     the recorded title.
+%  6. D3 / uddin2026shapley -- RELATED_WORK.md did not record that the
+%     author WITHDREW the v1 results in v2. Citing v1 numbers would have
+%     repeated a retracted finding.
+%
+% Also found, not a citation error but a factual one that affects the
+% paper's framing:
+%  7. A1 / google_scam_detection -- Google Scam Detection is Pixel-ONLY.
+%     Describing it as shipping broadly on Android would overstate it.
+%  8. The Hugging Face dataset Nithingayakwad/Indian_Cyber_Scam_PhoneCall_
+%     Hinglish, listed in RELATED_WORK.md section F, now returns HTTP 401
+%     and is no longer publicly resolvable. AegisX does not use it, so
+%     nothing in the results depends on it, but it cannot be cited as an
+%     available resource.
+%
+% NOT CITED, deliberately:
+%  * PaySim. Listed as a candidate in RELATED_WORK.md, but AegisX does not
+%    use it anywhere, and the original EMSS 2016 paper is not indexed in
+%    Crossref. Rather than construct an entry from memory, it is omitted.
+%  * The Indian digital-arrest loss figures (RELATED_WORK.md section E).
+%    These come from news reports of figures submitted to the Supreme Court,
+%    and the two official series do not reconcile with each other. If the
+%    paper quotes them it must cite the primary I4C/MHA submission, which
+%    has not been located, not a news aggregator.

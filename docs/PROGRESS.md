@@ -132,3 +132,42 @@ Recorded here so they are not lost between the README and the paper.
   verified before the paper is submitted anywhere.
 - **Nothing has been pushed or deployed.** All work is local on
   `aegisx/rebuild`.
+
+## Bibliography — 2026-12-11
+
+`paper/refs.bib` was a stub with no entries. It now holds 21 verified entries, 20 of them cited
+from a rewritten Related Work section.
+
+Nothing was written from memory. Every source was checked against an authoritative
+machine-readable record: arXiv entries against the arXiv Atom API, DOI entries against doi.org
+content negotiation (the publisher's own Crossref deposit), and web pages by opening them in a
+browser. `scripts/15_check_citations.py --online` re-runs the whole check and fails if any title
+stops matching, so "verified" is re-runnable rather than asserted. It is wired into CI as a hard
+offline gate plus an advisory online pass.
+
+**Verification found six errors in `docs/RELATED_WORK.md`**, all now corrected there and recorded
+at the foot of `refs.bib`:
+
+| # | Source | Error |
+|---|---|---|
+| 1 | Khan et al. (XAI in finance review) | title recorded was a paraphrase, not the deposited title |
+| 2 | Vijayanand & Smrithy | recorded "SAGE, 2025"; actually *Intelligent Decision Technologies* 19(1):52–67, **2024** |
+| 3 | Sodnomdavaa & Lkhagvadorj | recorded 2026; published **December 2025** |
+| 4 | Papasavva et al. | cited as an arXiv preprint; **published in *Crime Science*** with a different title and a different author order |
+| 5 | Shen et al. (real-time warnings) | leading word "Exploring" missing from the title |
+| 6 | Uddin (Shapley ensembling) | not recorded that **the author withdrew the v1 results**; citing them would have repeated a retracted finding |
+
+Two further corrections that affect framing rather than a citation: Google Scam Detection is
+**Pixel-only**, not Android-wide; and `Nithingayakwad/Indian_Cyber_Scam_PhoneCall_Hinglish` now
+returns **HTTP 401** and is no longer publicly resolvable (AegisX does not use it, so no result
+depends on it).
+
+**Deliberately not cited.** PaySim, because the project does not use it anywhere and the original
+EMSS 2016 paper is not indexed in Crossref — an entry built from memory would be exactly the
+failure this exercise exists to prevent. The Indian digital-arrest loss figures likewise: the two
+official series do not reconcile and the primary I4C/MHA submission was not located.
+
+**Still open.** The paper has **never been compiled** — no LaTeX toolchain on this machine, so the
+`\cite` keys were cross-checked by script rather than by bibtex. The checklist in `main.tex` now
+says so. Verifying that a source exists and is described accurately is also not the same as having
+read it; that remains the author's job before submission.
