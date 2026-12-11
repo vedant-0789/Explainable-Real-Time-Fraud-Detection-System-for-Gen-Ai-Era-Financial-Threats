@@ -122,10 +122,39 @@ def root() -> dict:
 # proxies /api here, which keeps hot reload.
 _DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 
+# The caching contract for a single-page app, which has exactly two kinds of
+# file and opposite rules for each.
+#
+# Vite fingerprints every asset (index-DHfi8E-K.js), so an asset's URL changes
+# whenever its bytes do and it can be cached forever. index.html is the
+# opposite: its URL never changes but its contents name those fingerprints, so
+# a cached copy points at assets that the next deploy DELETES -- the visitor
+# gets a white screen, not merely an old design.
+#
+# This was shipped without any Cache-Control at all, which leaves browsers to
+# apply heuristic caching. Observed in practice: a redeploy went live and the
+# browser kept serving the previous page.
+_IMMUTABLE = "public, max-age=31536000, immutable"
+_NO_STORE_HTML = "no-cache"  # may cache, MUST revalidate before use
+
+
+class _ImmutableStatic(StaticFiles):
+    """Static files whose names already carry a content hash."""
+
+    def file_response(self, *args, **kwargs):  # type: ignore[override]
+        resp = super().file_response(*args, **kwargs)
+        resp.headers["Cache-Control"] = _IMMUTABLE
+        return resp
+
+
 if _DIST.is_dir():
-    app.mount("/assets", StaticFiles(directory=_DIST / "assets"), name="assets")
+    app.mount("/assets", _ImmutableStatic(directory=_DIST / "assets"), name="assets")
 
     if (_DIST / "models").is_dir():
+        # The browser model is ~2 MB and its filename is NOT hashed, so it
+        # must revalidate: shipping a retrained detector has to reach people
+        # who already loaded the old one. ETag makes that cheap -- a 304 is
+        # a few hundred bytes.
         app.mount("/models", StaticFiles(directory=_DIST / "models"), name="models")
 
     @app.get("/{full_path:path}", include_in_schema=False)
@@ -142,6 +171,11 @@ if _DIST.is_dir():
         candidate = (_DIST / full_path).resolve()
         if full_path and candidate.is_file() and candidate.is_relative_to(_DIST):
             return FileResponse(candidate)
-        return FileResponse(_DIST / "index.html")
+        # Every unknown path renders the shell, so this is the entry document
+        # for every route. It must always be revalidated.
+        return FileResponse(
+            _DIST / "index.html",
+            headers={"Cache-Control": _NO_STORE_HTML},
+        )
 else:
     log.info("frontend/dist not present; serving API only (run: cd frontend && npm run build)")

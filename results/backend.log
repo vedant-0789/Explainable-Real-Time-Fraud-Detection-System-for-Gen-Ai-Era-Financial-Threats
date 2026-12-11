@@ -1,72 +1,17 @@
-INFO:     Started server process [16504]
+INFO:     Started server process [25920]
 INFO:     Waiting for application startup.
-{"ts":"2026-12-11 13:20:10,261","level":"INFO","logger":"aegisx","msg":"seeded demo data: {'users': 3, 'customers': 5, 'payments': 220}"}
-{"ts":"2026-12-11 13:20:14,849","level":"INFO","logger":"aegisx","msg":"models loaded"}
+{"ts":"2026-12-11 13:28:16,851","level":"INFO","logger":"aegisx","msg":"models loaded"}
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
-{"ts":"2026-12-11 13:20:15,143","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 43.8ms rid=740123fd987c"}
-INFO:     127.0.0.1:63714 - "GET /api/health HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:15,919","level":"INFO","logger":"aegisx","msg":"POST /api/auth/login -> 200 in 634.2ms rid=afe8642f6855"}
-INFO:     127.0.0.1:63717 - "POST /api/auth/login HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:16,354","level":"INFO","logger":"aegisx","msg":"POST /api/simulate/attack -> 200 in 318.3ms rid=230a378c76d6"}
-INFO:     127.0.0.1:63718 - "POST /api/simulate/attack HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:16,585","level":"INFO","logger":"aegisx","msg":"POST /api/simulate/attack -> 200 in 139.2ms rid=5b69d9570b5a"}
-INFO:     127.0.0.1:63719 - "POST /api/simulate/attack HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:16,893","level":"INFO","logger":"aegisx","msg":"POST /api/simulate/attack -> 200 in 193.8ms rid=d1785d14ebfd"}
-INFO:     127.0.0.1:63720 - "POST /api/simulate/attack HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:17,124","level":"INFO","logger":"aegisx","msg":"POST /api/simulate/attack -> 200 in 125.1ms rid=a5c666efb3ad"}
-INFO:     127.0.0.1:63721 - "POST /api/simulate/attack HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:17,371","level":"INFO","logger":"aegisx","msg":"POST /api/simulate/attack -> 200 in 153.2ms rid=9993f671210a"}
-INFO:     127.0.0.1:63722 - "POST /api/simulate/attack HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:17,525","level":"INFO","logger":"aegisx","msg":"GET /api/dashboard/summary -> 200 in 25.0ms rid=3dd0c15bc2e0"}
-INFO:     127.0.0.1:63723 - "GET /api/dashboard/summary HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:17,537","level":"INFO","logger":"aegisx","msg":"GET /api/payments -> 200 in 34.6ms rid=74ee9271be30"}
-INFO:     127.0.0.1:63724 - "GET /api/payments?limit=60 HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:22,196","level":"INFO","logger":"aegisx","msg":"GET /api/dashboard/summary -> 200 in 23.2ms rid=e21726318641"}
-INFO:     127.0.0.1:50132 - "GET /api/dashboard/summary HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:22,204","level":"INFO","logger":"aegisx","msg":"GET /api/meta/drift -> 200 in 28.9ms rid=ed87c90963fc"}
-INFO:     127.0.0.1:50134 - "GET /api/meta/drift HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:22,221","level":"INFO","logger":"aegisx","msg":"GET /api/payments -> 200 in 47.3ms rid=837b6924e92f"}
-INFO:     127.0.0.1:50133 - "GET /api/payments?limit=60 HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:22,228","level":"INFO","logger":"aegisx","msg":"GET /api/dashboard/summary -> 200 in 25.2ms rid=e1cb5f08bd83"}
-INFO:     127.0.0.1:50135 - "GET /api/dashboard/summary HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:22,234","level":"INFO","logger":"aegisx","msg":"GET /api/meta/drift -> 200 in 24.3ms rid=fdf01e2457b1"}
-INFO:     127.0.0.1:50136 - "GET /api/meta/drift HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:22,245","level":"INFO","logger":"aegisx","msg":"GET /api/payments -> 200 in 15.2ms rid=d79a3a04ba7a"}
-INFO:     127.0.0.1:50137 - "GET /api/payments?limit=60 HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:28,240","level":"INFO","logger":"aegisx","msg":"GET /api/payments -> 200 in 33.7ms rid=8eff56499605"}
-INFO:     127.0.0.1:58340 - "GET /api/payments?limit=60 HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:28,244","level":"INFO","logger":"aegisx","msg":"GET /api/dashboard/summary -> 200 in 38.4ms rid=d291909becf8"}
-INFO:     127.0.0.1:58339 - "GET /api/dashboard/summary HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:34,215","level":"INFO","logger":"aegisx","msg":"GET /api/payments -> 200 in 19.6ms rid=a03c9f589799"}
-INFO:     127.0.0.1:61311 - "GET /api/payments?limit=60 HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:34,217","level":"INFO","logger":"aegisx","msg":"GET /api/dashboard/summary -> 200 in 24.8ms rid=d5b265967b9a"}
-INFO:     127.0.0.1:61310 - "GET /api/dashboard/summary HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:35,297","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 9.1ms rid=bb6fc7a699ea"}
-INFO:     127.0.0.1:50780 - "GET /api/health HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:35,320","level":"INFO","logger":"aegisx","msg":"GET /api/meta/results -> 200 in 32.6ms rid=312efbdc749d"}
-INFO:     127.0.0.1:50781 - "GET /api/meta/results HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:35,324","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 20.8ms rid=006141a2bf00"}
-INFO:     127.0.0.1:50782 - "GET /api/health HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:35,349","level":"INFO","logger":"aegisx","msg":"GET /api/meta/results -> 200 in 21.8ms rid=1896b14d314c"}
-INFO:     127.0.0.1:50783 - "GET /api/meta/results HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:53,577","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 8.8ms rid=3389f9fd37cc"}
-INFO:     127.0.0.1:59039 - "GET /api/health HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:53,589","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 6.0ms rid=74e1766d0a92"}
-INFO:     127.0.0.1:59041 - "GET /api/health HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:53,605","level":"INFO","logger":"aegisx","msg":"GET /api/meta/results -> 200 in 37.1ms rid=03e9add0c4b5"}
-INFO:     127.0.0.1:59040 - "GET /api/meta/results HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:20:53,631","level":"INFO","logger":"aegisx","msg":"GET /api/meta/results -> 200 in 21.2ms rid=82d50c8e375c"}
-INFO:     127.0.0.1:59042 - "GET /api/meta/results HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:21:54,174","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 12.7ms rid=bb016c84a647"}
-INFO:     127.0.0.1:49737 - "GET /api/health HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:21:54,202","level":"INFO","logger":"aegisx","msg":"GET /api/meta/results -> 200 in 39.5ms rid=dff3ee8f5638"}
-INFO:     127.0.0.1:49738 - "GET /api/meta/results HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:22:19,449","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 10.4ms rid=7ea990d90cd3"}
-INFO:     127.0.0.1:56002 - "GET /api/health HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:22:19,473","level":"INFO","logger":"aegisx","msg":"GET /api/meta/results -> 200 in 33.7ms rid=f068ca0e4c59"}
-INFO:     127.0.0.1:56003 - "GET /api/meta/results HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:22:19,477","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 21.5ms rid=311ad9e51cf0"}
-INFO:     127.0.0.1:56004 - "GET /api/health HTTP/1.1" 200 OK
-{"ts":"2026-12-11 13:22:19,500","level":"INFO","logger":"aegisx","msg":"GET /api/meta/results -> 200 in 22.1ms rid=56809010da77"}
-INFO:     127.0.0.1:56005 - "GET /api/meta/results HTTP/1.1" 200 OK
+{"ts":"2026-12-11 13:28:16,961","level":"INFO","logger":"aegisx","msg":"GET /api/health -> 200 in 43.3ms rid=67eeca0eefbe"}
+INFO:     127.0.0.1:64796 - "GET /api/health HTTP/1.1" 200 OK
+{"ts":"2026-12-11 13:28:17,197","level":"INFO","logger":"aegisx","msg":"HEAD / -> 405 in 0.8ms rid=5fd3a611d0fd"}
+INFO:     127.0.0.1:63759 - "HEAD / HTTP/1.1" 405 Method Not Allowed
+{"ts":"2026-12-11 13:28:17,441","level":"INFO","logger":"aegisx","msg":"HEAD /assets/index-DHfi8E-K.js -> 200 in 156.8ms rid=b8eec0f5937c"}
+INFO:     127.0.0.1:63760 - "HEAD /assets/index-DHfi8E-K.js HTTP/1.1" 200 OK
+{"ts":"2026-12-11 13:28:17,577","level":"INFO","logger":"aegisx","msg":"HEAD /models/coercion-linear.json -> 200 in 3.2ms rid=ddb6505f0cce"}
+INFO:     127.0.0.1:56736 - "HEAD /models/coercion-linear.json HTTP/1.1" 200 OK
+{"ts":"2026-12-11 13:28:30,171","level":"INFO","logger":"aegisx","msg":"GET / -> 200 in 16.2ms rid=7b64fe040000"}
+INFO:     127.0.0.1:58966 - "GET / HTTP/1.1" 200 OK
+{"ts":"2026-12-11 13:28:30,283","level":"INFO","logger":"aegisx","msg":"GET /research -> 200 in 3.8ms rid=e83c4b203cd7"}
+INFO:     127.0.0.1:58967 - "GET /research HTTP/1.1" 200 OK

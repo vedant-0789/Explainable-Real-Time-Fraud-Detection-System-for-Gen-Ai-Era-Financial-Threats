@@ -305,3 +305,20 @@ def test_research_page_key_paths_exist(client, admin):
             continue
         for k in keys:
             assert k in data, f"{section}.{k} is read by the research page"
+
+
+def test_entry_document_is_never_cached_without_revalidation(client):
+    """A cached index.html names asset hashes the next deploy deletes.
+
+    Without Cache-Control the browser applies heuristic caching, and a
+    redeploy then serves a shell pointing at files that are gone -- a white
+    screen for anyone who visited before. Observed on the real deployment.
+    """
+    r = client.get("/")
+    if r.status_code == 404:
+        pytest.skip("frontend/dist not built in this checkout")
+    cc = r.headers.get("cache-control", "")
+    assert "no-cache" in cc or "no-store" in cc or "max-age=0" in cc, (
+        f"index.html was served with Cache-Control: {cc!r}. It must be "
+        f"revalidated on every load."
+    )
