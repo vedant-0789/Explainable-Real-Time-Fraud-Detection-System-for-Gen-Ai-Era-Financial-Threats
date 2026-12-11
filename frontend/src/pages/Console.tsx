@@ -153,7 +153,7 @@ export function Console() {
                 </thead>
                 <tbody>
                   {rows.map((p) => (
-                    <tr key={p.id} className="border-t border-border/60 hover:bg-surface-2/60">
+                    <tr key={p.id} className="row-hover border-t border-border/60">
                       <td className="py-1.5 whitespace-nowrap text-ink-2">
                         {relativeTime(p.created_at)}
                       </td>

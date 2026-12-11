@@ -1,5 +1,6 @@
 import { Navigate, Route, BrowserRouter as Router, Routes } from 'react-router-dom'
 import { ErrorBoundary } from './components/ErrorBoundary'
+import { useLocation } from 'react-router-dom'
 import { Shell } from './components/Shell'
 import { getUser } from './lib/api'
 import { CaseDetail } from './pages/CaseDetail'
@@ -22,7 +23,18 @@ function RequireAnalyst({ children }: { children: React.ReactNode }) {
 export function App() {
   return (
     <Router>
-      <Shell>
+      <AppShell />
+    </Router>
+  )
+}
+
+/** Inside the router, so it can ask which route is showing. */
+function AppShell() {
+  // The landing page runs full-width sections; every other screen keeps the
+  // shared gutter.
+  const bleed = useLocation().pathname === '/'
+  return (
+      <Shell bleed={bleed}>
         <ErrorBoundary>
           <Routes>
           <Route path="/" element={<Landing />} />
@@ -59,6 +71,5 @@ export function App() {
           </Routes>
         </ErrorBoundary>
       </Shell>
-    </Router>
   )
 }

@@ -148,3 +148,63 @@ Also committed to, and checked by hand rather than by script:
 No screen-reader testing with an actual screen reader, and no keyboard-only
 run-through of the full case workflow. Both are asserted from the markup
 rather than observed, which is weaker evidence than the contrast numbers above.
+
+---
+
+## Two registers, on purpose
+
+The project has one marketing surface and several operational ones, and they
+are not designed the same way. Conflating them is how fraud consoles end up
+pretty and unusable, and how research pages end up looking like a spreadsheet.
+
+**The landing page** is the only place a stranger meets the problem, and it has
+about twenty seconds. It gets scale: display type up to 6xl with tracking that
+tightens as size grows, a full-bleed hero with a light source, scroll reveals,
+and numbers that count up when they come into view. `Shell` takes a `bleed`
+prop for this, used by `/` and nothing else.
+
+**Every operational screen** — console, queue, case detail, research — stays
+dense. An analyst scanning two hundred payments needs rows close together and a
+stable gutter, not whitespace. These screens got the improvements that help
+scanning and nothing that costs density:
+
+- one step of elevation on cards, so panels sit on the page instead of being
+  drawn on it
+- a hover tint on table rows, which is what keeps your eye on one row while
+  reading across it
+- eased transitions rather than instant snaps on every interactive state
+- a blurred, saturated sticky header, so content scrolling under it stays
+  legible
+
+The gutter never changes between operational screens. A console whose margins
+move as you navigate feels broken rather than designed.
+
+### Motion rules
+
+- `out` easing for things arriving, `spring` for things the user caused.
+  Nothing overshoots much: this is a banking tool.
+- Reveals fire **once**. Content that re-animates every time you scroll past is
+  a toy, and this is a page people read.
+- Anything already on screen at mount appears immediately with no stagger.
+  Animating content that is already in view only makes the page feel slow.
+- Stagger is capped at six steps, so a long list never leaves the reader
+  waiting on an animation.
+
+### Content hidden by script must have a failsafe
+
+`.reveal` starts at `opacity: 0` and is shown by an `IntersectionObserver`.
+That means a thrown error, a browser without the observer, or a bfcache restore
+that never fires the callback leaves the page **permanently blank** — the worst
+failure mode a visual effect can have. `useReveal` therefore sets a 1.5 s
+timeout that reveals everything regardless. A late animation is a blemish; an
+invisible page is a broken one.
+
+Under `prefers-reduced-motion` the reveal is switched **off**, not shortened,
+and the CSS leaves `.reveal` fully visible — if it only dropped the transition,
+every revealed element would sit at opacity 0 forever.
+
+### Still verified
+
+`scripts/12_check_contrast.py` passes all 38 pairs after the restyle. The new
+`--shadow` and `--glow-*` tokens are decorative and carry no text, so they are
+not contrast-checked; everything that carries text still is.

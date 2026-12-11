@@ -31,7 +31,16 @@ const NAV = [
   { to: '/research', label: 'Model & research', role: null },
 ] as const
 
-export function Shell({ children }: { children: React.ReactNode }) {
+/**
+ * `bleed` drops the main container's width cap and padding so a page can run
+ * its own full-width sections. Only the landing page uses it: every
+ * operational screen keeps the shared gutter, because a console whose margins
+ * move between screens feels broken rather than designed.
+ */
+export function Shell({ children, bleed = false }: {
+  children: React.ReactNode
+  bleed?: boolean
+}) {
   const user = getUser()
   const nav = useNavigate()
   const [theme, toggle] = useTheme()
@@ -39,7 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-full flex-col">
       <PrototypeBand />
-      <header className="sticky top-0 z-20 border-b border-border bg-surface/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-border bg-surface/80 shadow-e1 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-surface/65">
         {/* Two rows on narrow screens: identity and account controls stay on
             the first, the section nav gets its own scrollable row. Letting the
             nav wrap inline turned the header into a tall vertical column on a
@@ -60,7 +69,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 to={n.to}
                 className={({ isActive }) =>
                   clsx(
-                    'shrink-0 whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors duration-fast',
+                    'shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-fast ease-out',
                     isActive ? 'bg-surface-2 text-ink' : 'text-ink-2 hover:text-ink',
                   )
                 }
@@ -104,7 +113,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-5">{children}</main>
+      <main
+        className={
+          bleed
+            ? 'w-full flex-1'
+            : 'mx-auto w-full max-w-[1400px] flex-1 px-4 py-5'
+        }
+      >
+        {children}
+      </main>
 
       <footer className="border-t border-border px-4 py-4 text-2xs text-ink-3">
         <div className="mx-auto max-w-[1400px] space-y-1">

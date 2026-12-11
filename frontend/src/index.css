@@ -23,6 +23,14 @@
   --risk-medium: 138 106 22;
   --risk-high: 161 82 26;
   --risk-critical: 155 44 44;
+  /* Shadows are tinted with a dark slate rather than pure black: pure black
+     over a warm off-white canvas reads as grey dirt, not depth. */
+  --shadow: 16 24 40;
+  /* Hero glow. Two very low-opacity radial washes, not a gradient background:
+     enough to give the page a light source, not enough to be "a gradient
+     site". @see docs/DESIGN.md */
+  --glow-a: 47 93 138;
+  --glow-b: 120 90 160;
   color-scheme: light;
 }
 
@@ -40,6 +48,9 @@
   --risk-medium: 210 168 68;
   --risk-high: 224 139 74;
   --risk-critical: 232 109 109;
+  --shadow: 0 0 0;
+  --glow-a: 86 140 200;
+  --glow-b: 140 110 190;
   color-scheme: dark;
 }
 
@@ -50,30 +61,115 @@
   /* Money and IDs align down a column. */
   .num { font-variant-numeric: tabular-nums; @apply font-mono; }
   :focus-visible { @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-canvas; }
+  html { scroll-behavior: smooth; }
+  /* Optical sizing and real kerning. Cheap, and it is most of the difference
+     between type that looks current and type that looks like a default. */
+  body {
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: 'kern' 1, 'liga' 1, 'cv11' 1;
+  }
   ::selection { @apply bg-accent/20; }
 }
 
 @layer components {
-  .card { @apply bg-surface rounded-card ring-1 ring-border; }
+  /* ---- scroll reveal -------------------------------------------------
+     Elements start shifted and transparent, and the observer in
+     useReveal() adds .is-in. Everything is in ONE transition so nothing
+     can tear, and the whole effect is switched off, not merely shortened,
+     under prefers-reduced-motion -- a shorter animation is still an
+     animation to someone who gets motion sick. */
+  .reveal {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+                transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: opacity, transform;
+  }
+  .reveal.is-in { opacity: 1; transform: none; }
+
+  /* A hairline that fades at both ends. Used instead of a hard rule between
+     the hero and the page, because a hard rule cuts the page in two. */
+  .rule-fade {
+    height: 1px;
+    background: linear-gradient(90deg,
+      transparent, rgb(var(--border-strong) / 0.55), transparent);
+  }
+
+  /* The hero light source. */
+  .glow {
+    background:
+      radial-gradient(60rem 32rem at 18% -6%, rgb(var(--glow-a) / 0.16), transparent 62%),
+      radial-gradient(48rem 28rem at 88% 4%, rgb(var(--glow-b) / 0.12), transparent 60%);
+  }
+
+  .lift {
+    @apply transition-all duration-panel ease-out;
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+    @apply shadow-e3;
+  }
+
+  /* A card is a surface with a hairline and the faintest lift. The lift is
+     what separates "boxes drawn on a page" from "panels sitting on it", and
+     it is one shadow step -- stacking elevation on every card just makes the
+     page noisy. */
+  .card { @apply bg-surface rounded-card ring-1 ring-border shadow-e1; }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded px-3 py-1.5
-           text-sm font-medium transition-colors duration-fast
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2
+           text-sm font-medium transition-all duration-fast ease-out
+           active:scale-[0.98]
            disabled:opacity-45 disabled:cursor-not-allowed;
   }
-  .btn-primary { @apply btn bg-accent text-white hover:bg-accent/90; }
-  .btn-ghost   { @apply btn ring-1 ring-border text-ink hover:bg-surface-2; }
+  .btn-primary { @apply btn bg-accent text-white shadow-e1 hover:bg-accent/90 hover:shadow-e2; }
+  .btn-ghost   { @apply btn ring-1 ring-border-strong/60 text-ink hover:bg-surface-2 hover:ring-border-strong; }
   .btn-danger  { @apply btn bg-risk-critical text-white hover:bg-risk-critical/90; }
   .pill {
     @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5
            text-2xs font-semibold uppercase tracking-wide ring-1;
   }
   .label { @apply text-2xs font-semibold uppercase tracking-wider text-ink-3; }
+
+  /* Table rows get a hover tint and a readable rhythm. On a 200-row payment
+     stream, the hover is what keeps your eye on one row while you read
+     across it -- it is an aid to scanning, not decoration. */
+  .row-hover { @apply transition-colors duration-fast hover:bg-surface-2/70; }
+
+  /* A quiet skeleton for loading states, so panels reserve their space
+     instead of the page jumping when data lands. */
+  .skeleton {
+    @apply rounded bg-surface-2;
+    background-image: linear-gradient(90deg,
+      transparent, rgb(var(--ink) / 0.05), transparent);
+    background-size: 200% 100%;
+    @apply animate-sheen;
+  }
   .skel  { @apply animate-pulse rounded bg-surface-2; }
   th { @apply label text-left font-semibold; }
 }
 
 /* Motion is informational. If the user does not want it, they get none. */
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+
+/* Honour the system setting. The reveal utility must END VISIBLE here: if it
+   only had its transition removed, every revealed element would stay at
+   opacity 0 and the page would look broken rather than calm. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .reveal.is-in {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .lift:hover { transform: none; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
