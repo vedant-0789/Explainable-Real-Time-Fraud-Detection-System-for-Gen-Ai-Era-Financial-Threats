@@ -321,6 +321,173 @@ def fig_language() -> None:
     save(fig, "fig_language", "language fairness probe, negatives only")
 
 
+# ----------------------------------------------------------------- fig 8
+def fig_significance(exp) -> None:
+    """Paired bootstrap deltas against ours, with the zero line visible."""
+    sig = exp.get("significance_vs_ours")
+    if not sig:
+        return skip("fig_significance", "no significance_vs_ours")
+    rows = []
+    for k, v in sig.items():
+        other = k.replace("feature_fusion_vs_", "")
+        rows.append((PRETTY.get(other, other), v["observed_delta"],
+                     v["ci_lo"], v["ci_hi"], v.get("p_value")))
+    rows.sort(key=lambda r: r[1])          # weakest advantage first
+    fig, ax = plt.subplots(figsize=(COL, 2.8))
+    for i, (lab, d, lo, hi, pv) in enumerate(rows):
+        crosses = lo <= 0 <= hi
+        c = ORANGE if crosses else BLUE
+        ax.errorbar([d], [i], xerr=[[d - lo], [hi - d]], fmt="none",
+                    ecolor=c, elinewidth=1.1, capsize=2)
+        ax.plot(d, i, marker="D" if crosses else "o", ms=4.2 if crosses else 3.4,
+                color=c, zorder=3)
+    ax.axvline(0, color="black", lw=0.9, ls="--")
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([r[0] for r in rows])
+    ax.set_xlabel("PR-AUC advantage of feature fusion (95% CI)")
+    ax.set_title("Paired bootstrap on identical test rows")
+    # Name the one comparison that does not reach significance.
+    for i, (lab, d, lo, hi, pv) in enumerate(rows):
+        if lo <= 0 <= hi:
+            ax.annotate("CI spans zero", xy=(hi, i), xytext=(6, -2),
+                        textcoords="offset points", fontsize=6.2, color=ORANGE)
+    save(fig, "fig_significance", "forest plot, orange = not significant")
+
+
+# ----------------------------------------------------------------- fig 9
+def fig_calibration(exp) -> None:
+    """Ranking is not enough: a cost-sensitive policy compares probabilities."""
+    agg = exp.get("aggregate")
+    if not agg:
+        return skip("fig_calibration", "no aggregate block")
+    rows = [(PRETTY.get(k, k), v["ece"]["mean"], k) for k, v in agg.items()
+            if isinstance(v.get("ece"), dict)]
+    if not rows:
+        return skip("fig_calibration", "no ece values")
+    rows.sort(key=lambda r: r[1])
+    ours_key = (exp.get("protocol") or {}).get("ours", "feature_fusion")
+    fig, ax = plt.subplots(figsize=(COL, 2.7))
+    ax.barh(range(len(rows)), [r[1] for r in rows],
+            color=[BLUE if r[2] == ours_key else GREY for r in rows], height=0.62)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([r[0] for r in rows])
+    ax.set_xlabel("Expected calibration error (lower is better)")
+    ax.set_title("Calibration by arm")
+    save(fig, "fig_calibration", "ECE per arm")
+
+
+# ---------------------------------------------------------------- fig 10
+def fig_privacy(exp) -> None:
+    """RQ-c: what detection is lost by disclosing less."""
+    rq = exp.get("rq_c_privacy")
+    if not rq:
+        return skip("fig_privacy", "no rq_c_privacy")
+    names = {"envelope_score_and_strongest_tactics": "Minimal envelope\n(score + top tactics)",
+             "fuller_disclosure_all_window_tactics": "Fuller disclosure\n(all window tactics)"}
+    labs = [names.get(r["disclosure"], r["disclosure"]) for r in rq]
+    pr = [r["pr_auc_mean"] for r in rq]
+    rec = [r.get("recall_at_fpr_0.001_mean") for r in rq]
+    xs = range(len(rq))
+    fig, ax = plt.subplots(figsize=(COL, 2.1))
+    ax.bar([i - 0.19 for i in xs], pr, width=0.36, color=BLUE, label="PR-AUC")
+    if all(v is not None for v in rec):
+        ax.bar([i + 0.19 for i in xs], rec, width=0.36, color=GREY, hatch="//",
+               label="Recall @ FPR $10^{-3}$")
+    for i, v in enumerate(pr):
+        ax.annotate(f"{v:.4f}", xy=(i - 0.19, v), xytext=(0, 2),
+                    textcoords="offset points", ha="center", fontsize=6.2)
+    ax.set_xticks(list(xs)); ax.set_xticklabels(labs, fontsize=6.4)
+    ax.set_ylim(0, 1.0)
+    ax.set_ylabel("Score")
+    ax.legend(frameon=False, loc="upper right", fontsize=6.2)
+    ax.set_title("RQ-c: the privacy exchange rate")
+    save(fig, "fig_privacy", "RQ-c disclosure levels")
+
+
+# ---------------------------------------------------------------- fig 11
+def fig_seed_spread(exp) -> None:
+    """Five seeds is few. Show the spread rather than only the mean."""
+    agg = exp.get("aggregate")
+    if not agg:
+        return skip("fig_seed_spread", "no aggregate block")
+    want = ["feature_fusion", "gated_fusion", "late_fusion", "xgb_conv_only",
+            "rf_payment", "xgb_payment"]
+    rows = [(PRETTY.get(k, k), agg[k]["pr_auc"].get("per_seed"))
+            for k in want if k in agg and agg[k]["pr_auc"].get("per_seed")]
+    if not rows:
+        return skip("fig_seed_spread", "no per_seed values")
+    fig, ax = plt.subplots(figsize=(COL, 2.4))
+    for i, (lab, vals) in enumerate(rows):
+        ax.scatter(vals, [i] * len(vals), s=15, color=GREY, zorder=3, alpha=0.85)
+        m = sum(vals) / len(vals)
+        ax.plot([m], [i], marker="|", ms=14, color=BLUE, mew=1.8, zorder=4)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([r[0] for r in rows])
+    ax.set_xlabel("PR-AUC, one point per seed (bar = mean)")
+    ax.set_title(f"Seed-to-seed spread ({len(rows[0][1])} seeds)")
+    save(fig, "fig_seed_spread", "per-seed variability")
+
+
+# ---------------------------------------------------------------- fig 12
+def fig_latency() -> None:
+    """Serving behaviour under concurrency, including what it does badly."""
+    lt = load("load_test.json")
+    if not lt or not lt.get("runs"):
+        return skip("fig_latency", "no load_test.json")
+    runs = [r for r in lt["runs"] if r.get("ok")]
+    if not runs:
+        return skip("fig_latency", "load test recorded no successful requests")
+    c = [r["concurrency"] for r in runs]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(COL, 2.0))
+    for key, col, mk, lab in (("p50_ms", BLUE, "o", "p50"),
+                              ("p95_ms", ORANGE, "s", "p95"),
+                              ("p99_ms", RED, "^", "p99")):
+        a1.plot(c, [r[key] for r in runs], marker=mk, ms=3.4, color=col, lw=1.1, label=lab)
+    a1.set_xscale("log"); a1.set_yscale("log")
+    a1.set_xticks(c); a1.set_xticklabels([str(v) for v in c]); a1.minorticks_off()
+    a1.set_xlabel("Concurrency"); a1.set_ylabel("Latency (ms)")
+    a1.legend(frameon=False, fontsize=6.2)
+    a2.plot(c, [r["throughput_rps"] for r in runs], marker="o", ms=3.4,
+            color=BLUE, lw=1.2)
+    a2.set_xscale("log")
+    a2.set_xticks(c); a2.set_xticklabels([str(v) for v in c]); a2.minorticks_off()
+    a2.set_xlabel("Concurrency"); a2.set_ylabel("Throughput (req/s)")
+    a2.set_ylim(0, max(r["throughput_rps"] for r in runs) * 1.25)
+    fig.suptitle("Serving under load: latency rises, throughput falls", y=1.04)
+    fig.subplots_adjust(wspace=0.55)
+    save(fig, "fig_latency", "load test; throughput is flat")
+
+
+# ---------------------------------------------------------------- fig 13
+def fig_benign_weight() -> None:
+    """The augmentation trade-off, which is a real cost we paid knowingly."""
+    tm = load("text_model.json")
+    if not tm or not tm.get("benign_weight_sweep"):
+        return skip("fig_benign_weight", "no benign_weight_sweep")
+    sw = tm["benign_weight_sweep"]
+    w = [r["weight"] for r in sw]
+    pr = [r["pr_auc"] for r in sw]
+    fa = [r["probe_false_alarm_at_0.5"] for r in sw]
+    shipped = tm.get("benign_weight")
+    fig, ax = plt.subplots(figsize=(COL, 2.1))
+    ax.plot(w, pr, marker="o", ms=3.4, color=BLUE, lw=1.2, label="PR-AUC (corpus)")
+    ax.plot(w, fa, marker="s", ms=3.2, color=RED, lw=1.1, ls="--",
+            label="False alarms on hard negatives")
+    if shipped is not None:
+        ax.axvline(shipped, color=GREY, lw=0.9, ls=":")
+        ax.annotate(f"shipped w={shipped:g}", xy=(shipped, 0.5),
+                    xytext=(4, 0), textcoords="offset points",
+                    fontsize=6.3, color=GREY, rotation=90, va="center")
+    ax.set_xscale("log")
+    ax.set_xticks(w); ax.set_xticklabels([f"{v:g}" for v in w]); ax.minorticks_off()
+    ax.set_xlabel("Weight on benign topical negatives (log scale)")
+    ax.set_ylabel("Score / rate")
+    ax.set_ylim(0, 1.05)
+    ax.legend(frameon=False, fontsize=6.2, loc="center right")
+    ax.set_title("Suppressing false alarms costs corpus PR-AUC")
+    save(fig, "fig_benign_weight", "augmentation trade-off")
+
+
 def main() -> int:
     exp = load("experiments.json")
     print("[i] writing figures to paper/generated/figures/")
@@ -329,12 +496,20 @@ def main() -> int:
         fig_observability(exp)
         fig_tau(exp)
         fig_policy(exp)
+        fig_significance(exp)
+        fig_calibration(exp)
+        fig_privacy(exp)
+        fig_seed_spread(exp)
     else:
-        for s in ("fig_main_prauc", "fig_observability", "fig_tau_sweep", "fig_policy"):
+        for s in ("fig_main_prauc", "fig_observability", "fig_tau_sweep",
+                  "fig_policy", "fig_significance", "fig_calibration",
+                  "fig_privacy", "fig_seed_spread"):
             skip(s, "results/experiments.json missing -- run scripts/04_experiments.py")
     fig_paraphrase()
     fig_channel_transfer()
     fig_language()
+    fig_latency()
+    fig_benign_weight()
 
     print(f"\n[i] {len(made)} figure(s) written")
     if skipped:

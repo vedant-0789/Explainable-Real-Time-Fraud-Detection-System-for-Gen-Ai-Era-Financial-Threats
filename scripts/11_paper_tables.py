@@ -224,6 +224,102 @@ def main() -> int:
     if lp:
         macros["DevanagariDiff"] = fmt(lp["devanagari"]["mean_difference_vs_english"], 3)
 
+
+    # ---------------------------------------------------- calibration
+    # Ranking metrics are not enough when a policy compares probabilities
+    # against monetary thresholds, so calibration gets its own table.
+    if exp and exp.get("aggregate"):
+        agg = exp["aggregate"]
+        rows = sorted(agg.items(),
+                      key=lambda kv: (kv[1].get("ece", {}) or {}).get("mean", 9e9))
+        L = ["% generated -- do not edit",
+             "\\begin{table}[!htb]", "\\centering",
+             "\\caption{Discrimination and Calibration by Arm, Test Folds}",
+             "\\label{tab:calib}", "\\footnotesize",
+             "\\begin{tabular}{@{}lccc@{}}", "\\toprule",
+             "\\textbf{Model} & \\textbf{ROC-AUC} & \\textbf{ECE} & "
+             "\\textbf{R@1\\%FPR} \\\\", "\\midrule"]
+        for k, m in rows:
+            L.append(
+                f"{PRETTY.get(k, esc(k))} & "
+                f"{fmt((m.get('roc_auc') or {}).get('mean'), 3)} & "
+                f"{fmt((m.get('ece') or {}).get('mean'), 4)} & "
+                f"{fmt((m.get('recall_at_fpr_0.01') or {}).get('mean'), 3)} \\\\")
+        L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+        (OUT / "table_calibration.tex").write_text("\n".join(L), encoding="utf-8")
+        written.append("table_calibration.tex")
+
+    # ---------------------------------------------------- text detector arms
+    tm = read("text_model.json")
+    if tm and tm.get("arms"):
+        L = ["% generated -- do not edit",
+             "\\begin{table}[!htb]", "\\centering",
+             "\\caption{On-Device Text Detector: Corpus Metrics by Training Arm}",
+             "\\label{tab:textarms}", "\\footnotesize",
+             "\\setlength{\\tabcolsep}{3pt}",
+             "\\begin{tabular}{@{}lcccc@{}}", "\\toprule",
+             "\\textbf{Arm} & \\textbf{PR-AUC} & \\textbf{ROC-AUC} & "
+             "\\textbf{Brier} & \\textbf{ECE} \\\\", "\\midrule"]
+        nice = {"arm_corpus_only": "Corpus only",
+                "arm_augmented": "Augmented",
+                "arm_augmented_weighted": "\\textbf{Augmented $+$ weighted (shipped)}"}
+        for k, v in tm["arms"].items():
+            m = v.get("metrics", v)
+            L.append(f"{nice.get(k, esc(k))} & {fmt(m.get('pr_auc'), 4)} & "
+                     f"{fmt(m.get('roc_auc'), 4)} & {fmt(m.get('brier'), 4)} & "
+                     f"{fmt(m.get('ece'), 4)} \\\\")
+        L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+        (OUT / "table_text_arms.tex").write_text("\n".join(L), encoding="utf-8")
+        written.append("table_text_arms.tex")
+
+        # The learned vocabulary is the clearest evidence of topic confounding,
+        # so it is reported rather than described.
+        terms = (tm.get("top_terms") or {}).get("most_coercive") or []
+        if terms:
+            clean, seen = [], set()
+            for t, wgt in terms:
+                tok = t.split("__", 1)[-1].strip()
+                if tok and tok not in seen:
+                    seen.add(tok)
+                    clean.append((tok, wgt))
+                if len(clean) == 8:
+                    break
+            L = ["% generated -- do not edit",
+                 "\\begin{table}[!htb]", "\\centering",
+                 "\\caption{Highest-Weighted Features of the Shipped Text "
+                 "Detector. These Are Topic Words, Not Coercion.}",
+                 "\\label{tab:terms}", "\\footnotesize",
+                 "\\begin{tabular}{@{}lc@{}}", "\\toprule",
+                 "\\textbf{Feature} & \\textbf{Weight} \\\\", "\\midrule"]
+            for tok, wgt in clean:
+                L.append(f"\\texttt{{{esc(tok)}}} & {fmt(wgt, 2)} \\\\")
+            L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+            (OUT / "table_terms.tex").write_text("\n".join(L), encoding="utf-8")
+            written.append("table_terms.tex")
+
+    # ---------------------------------------------------- serving latency
+    lt = read("load_test.json")
+    runs = [r for r in (lt or {}).get("runs", []) if r.get("ok")]
+    if runs:
+        L = ["% generated -- do not edit",
+             "\\begin{table}[!htb]", "\\centering",
+             "\\caption{Authorisation Latency Under Concurrency "
+             "(200 Requests per Level)}",
+             "\\label{tab:latency}", "\\footnotesize",
+             "\\begin{tabular}{@{}ccccc@{}}", "\\toprule",
+             "\\textbf{Concurrency} & \\textbf{p50 (ms)} & "
+             "\\textbf{p95 (ms)} & \\textbf{p99 (ms)} & "
+             "\\textbf{Req/s} \\\\", "\\midrule"]
+        for r in runs:
+            L.append(f"{r['concurrency']} & {fmt(r['p50_ms'], 1)} & "
+                     f"{fmt(r['p95_ms'], 1)} & {fmt(r['p99_ms'], 1)} & "
+                     f"{fmt(r['throughput_rps'], 1)} \\\\")
+        L += ["\\bottomrule", "\\end{tabular}", "\\end{table}"]
+        (OUT / "table_latency.tex").write_text("\n".join(L), encoding="utf-8")
+        written.append("table_latency.tex")
+        macros["LatencyP50"] = fmt(runs[0]["p50_ms"], 0)
+        macros["LatencyP95C16"] = fmt(runs[-1]["p95_ms"] / 1000.0, 1)
+
     L = ["% generated by scripts/11_paper_tables.py -- do not edit.",
          "% Every inline number in the paper is bound to results/ through these.",
          ""]

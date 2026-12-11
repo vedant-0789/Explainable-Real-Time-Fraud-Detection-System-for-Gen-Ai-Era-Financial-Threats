@@ -1,0 +1,24 @@
+% generated -- do not edit
+\begin{table}[!htb]
+\centering
+\caption{Discrimination and Calibration by Arm, Test Folds}
+\label{tab:calib}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Model} & \textbf{ROC-AUC} & \textbf{ECE} & \textbf{R@1\%FPR} \\
+\midrule
+Random forest (payment) & 0.979 & 0.0008 & 0.589 \\
+\textbf{Feature fusion (ours)} & 0.994 & 0.0041 & 0.811 \\
+LightGBM (payment) & 0.830 & 0.0067 & 0.468 \\
+XGBoost (payment) & 0.985 & 0.0140 & 0.536 \\
+Logistic regression (payment) & 0.985 & 0.0407 & 0.515 \\
+Gated fusion & 0.994 & 0.0476 & 0.821 \\
+Late fusion & 0.994 & 0.0550 & 0.818 \\
+v0 keyword detector & 0.583 & 0.0658 & 0.015 \\
+Hand-written rules & 0.956 & 0.0808 & 0.323 \\
+XGBoost (conversation) & 0.850 & 0.1060 & 0.619 \\
+Conversation score alone & 0.803 & 0.1131 & 0.422 \\
+\bottomrule
+\end{tabular}
+\end{table}

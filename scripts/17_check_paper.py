@@ -99,8 +99,8 @@ def main() -> int:
             warns.append(f"float never referenced in the text: {l}")
 
     # --- macros ----------------------------------------------------------
-    defined = set(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}", combined))
-    used = set(re.findall(r"\\([A-Z][A-Za-z]+)\{\}", src))
+    defined = set(re.findall(r"\\newcommand\{\\([A-Za-z][A-Za-z0-9]*)\}", combined))
+    used = set(re.findall(r"\\([A-Z][A-Za-z0-9]*)\{\}", src))
     for m in sorted(used - defined):
         fails.append(f"\\{m}{{}} used but never defined -- undefined control sequence")
     print(f"[i] {len(defined)} macros defined, {len(used)} used")
@@ -113,8 +113,12 @@ def main() -> int:
             fails.append(f"environment {env!r}: {begins[env]} \\begin vs {ends[env]} \\end")
 
     # --- a placeholder left in the author block --------------------------
-    if "author@example.edu" in src or "Author Name" in src:
-        warns.append("author block is still the anonymous placeholder")
+    placeholders = [t for t in ("author@example.edu", "Author Name",
+                                "Guide Name", "Co-author Name", "guide@vit.edu",
+                                "coauthor@vit.edu") if t in src]
+    if placeholders:
+        warns.append("author block still contains placeholders: "
+                     + ", ".join(placeholders))
 
     print()
     for w in warns:
