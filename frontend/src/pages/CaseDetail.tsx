@@ -359,7 +359,9 @@ function CounterfactualPanel({ detail }: { detail: PaymentDetail }) {
   const cf = detail.counterfactual
   const guard = detail.evidence_guard
   const ex = detail.explanation
-  const conv = ex.channel_totals.conversation
+  const totals = ex?.channel_totals
+  const conv = totals?.conversation
+  const pay = totals?.payment
 
   return (
     <div className="text-xs">
@@ -402,13 +404,15 @@ function CounterfactualPanel({ detail }: { detail: PaymentDetail }) {
         </div>
       )}
 
-      <dl className="mt-2 space-y-1">
-        <Row k="Conversation contribution" v={`${conv >= 0 ? '+' : ''}${fixed(conv, 2)} log-odds`} />
-        <Row
-          k="Payment contribution"
-          v={`${ex.channel_totals.payment >= 0 ? '+' : ''}${fixed(ex.channel_totals.payment, 2)}`}
-        />
-      </dl>
+      {typeof conv === 'number' && typeof pay === 'number' && (
+        <dl className="mt-2 space-y-1">
+          <Row k="Conversation contribution" v={`${conv >= 0 ? '+' : ''}${fixed(conv, 2)} log-odds`} />
+          <Row
+            k="Payment contribution"
+            v={`${pay >= 0 ? '+' : ''}${fixed(pay, 2)}`}
+          />
+        </dl>
+      )}
     </div>
   )
 }

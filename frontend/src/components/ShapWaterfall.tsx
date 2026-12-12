@@ -9,8 +9,16 @@ import { fixed } from '../lib/format'
  * at a glance whether this decision came from the payment or from the
  * conversation. A single ranked bar chart hides exactly that.
  */
-export function ShapWaterfall({ explanation }: { explanation: Explanation }) {
-  const rows = explanation.contributions
+export function ShapWaterfall({ explanation }: { explanation?: Explanation | null }) {
+  if (!explanation || !explanation.channel_totals) {
+    return (
+      <p className="text-xs leading-relaxed text-ink-2">
+        No SHAP explanation was stored for this payment.
+      </p>
+    )
+  }
+
+  const rows = explanation.contributions ?? []
   const max = Math.max(...rows.map((r) => Math.abs(r.shap)), 0.0001)
   const totals = explanation.channel_totals
 
